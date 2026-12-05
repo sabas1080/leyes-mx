@@ -14,6 +14,7 @@ on:
       - "temas.json"
       - "scripts/empaquetar_datos.py"
       - "leyes_mx/**"
+      - "npm/**"
   workflow_dispatch:
     inputs:
       forzar:
@@ -38,6 +39,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Validar el árbol
         run: python3 scripts/validar.py
 
@@ -59,6 +64,15 @@ jobs:
       - name: Construir tarball y manifest
         run: python3 scripts/empaquetar_datos.py --salida salida --version "${{ steps.ver.outputs.version }}"
 
+      - name: Empaquetar el paquete npm
+        id: pkg
+        working-directory: npm
+        run: |
+          paquete="$(npm pack --pack-destination ../salida --json)"
+          tgz="$(python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["filename"])' <<< "$paquete")"
+          echo "tgz=$tgz" >> "$GITHUB_OUTPUT"
+          git rev-parse HEAD:npm > ../salida/paquete-arbol.txt
+
       - name: Comparar con el último Release
         id: cmp
         env:
@@ -69,8 +83,13 @@ jobs:
           if curl -fsSL "https://github.com/${{ github.repository }}/releases/latest/download/manifest.json" -o previo.json; then
             previo="$(python3 -c "import json;print(json.load(open('previo.json')).get('contenido_sha256',''))")"
           fi
-          if [ "$nuevo" = "$previo" ] && [ "$FORZAR" != "true" ]; then
-            echo "Contenido idéntico al último Release; no se publica otro."
+          arbol_previo=""
+          if curl -fsSL "https://github.com/${{ github.repository }}/releases/latest/download/paquete-arbol.txt" -o paquete-previo.txt; then
+            arbol_previo="$(cat paquete-previo.txt)"
+          fi
+          arbol_nuevo="$(cat salida/paquete-arbol.txt)"
+          if [ "$nuevo" = "$previo" ] && [ "$arbol_nuevo" = "$arbol_previo" ] && [ "$FORZAR" != "true" ]; then
+            echo "Contenido y paquete idénticos al último Release; no se publica otro."
             echo "publicar=false" >> "$GITHUB_OUTPUT"
           else
             echo "publicar=true" >> "$GITHUB_OUTPUT"
@@ -80,10 +99,15 @@ jobs:
         if: steps.cmp.outputs.publicar == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          TGZ: ${{ steps.pkg.outputs.tgz }}
         run: |
-          gh release create "${{ steps.ver.outputs.tag }}" \
+          gh release create "$TAG" \
             salida/leyes-mx-datos.tar.gz salida/manifest.json \
+            "salida/$TGZ" salida/paquete-arbol.txt \
             --title "Datos ${{ steps.ver.outputs.version }}" \
-            --notes "Datos de leyes-mx versión ${{ steps.ver.outputs.version }}. Los instala y actualiza el paquete npm: npx leyes-mx actualizar" \
+            --notes "Datos de leyes-mx versión ${{ steps.ver.outputs.version }}. Los instala y actualiza el paquete npm: npx leyes-mx actualizar
+          Instalar el MCP: npx -y https://github.com/${{ github.repository }}/releases/download/$TAG/$TGZ servir
+          Con LEYES_MX_MANIFEST=https://github.com/${{ github.repository }}/releases/latest/download/manifest.json" \
             --target "${{ github.sha }}" \
             --latest

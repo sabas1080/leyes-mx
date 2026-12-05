@@ -13,6 +13,7 @@ Se completa con el primer Release.
 
 | Archivo | Qué cambia | PR al original | Estado |
 |---|---|---|---|
+| `.github/workflows/publicar-datos.yml` | adjunta el paquete `.tgz` y `paquete-arbol.txt`; publica también si sólo cambia `npm/` | no (es propio del fork) | activo |
 
 Si un PR al original se rechaza o pasan dos semanas sin respuesta, el cambio
 se queda en el fork y se anota aquí.
