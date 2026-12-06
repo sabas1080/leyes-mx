@@ -4,7 +4,7 @@ Requisitos y límites de las deducciones.
 
 Palabras: deducciones autorizadas, estrictamente indispensables, deducible, deducción, no deducible.
 
-333 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+336 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -197,6 +197,7 @@ Palabras: deducciones autorizadas, estrictamente indispensables, deducible, dedu
 | RMF | regla 3.10.1.13 | 6 | encabezado, texto | [regla-3.10.1.13.md](../../rmf/2026/rmf/reglas/regla-3.10.1.13.md) |
 | RMF | regla 3.10.1.24 | 6 | encabezado, texto | [regla-3.10.1.24.md](../../rmf/2026/rmf/reglas/regla-3.10.1.24.md) |
 | RMF | regla 3.10.1.25 | 6 | encabezado, texto | [regla-3.10.1.25.md](../../rmf/2026/rmf/reglas/regla-3.10.1.25.md) |
+| RMF | regla 3.10.1.26 (adicionada por la 4a RM) | 6 | encabezado, texto | [regla-3.10.1.26.md](../../rmf/2026/4rm/reglas/regla-3.10.1.26.md) |
 | RMF | regla 3.10.1.9 | 6 | encabezado | [regla-3.10.1.9.md](../../rmf/2026/rmf/reglas/regla-3.10.1.9.md) |
 | RMF | regla 3.13.15 | 6 | encabezado, texto | [regla-3.13.15.md](../../rmf/2026/rmf/reglas/regla-3.13.15.md) |
 | RMF | regla 3.17.10 | 6 | encabezado, texto | [regla-3.17.10.md](../../rmf/2026/rmf/reglas/regla-3.17.10.md) |
@@ -329,6 +330,8 @@ Palabras: deducciones autorizadas, estrictamente indispensables, deducible, dedu
 | RLIVA | 26 | 1 | texto | [art-0026.md](../../leyes/2026/RLIVA/art-0026.md) |
 | RMF | regla 10.1 | 1 | texto | [regla-10.1.md](../../rmf/2026/rmf/reglas/regla-10.1.md) |
 | RMF | regla 11.1.1 | 1 | texto | [regla-11.1.1.md](../../rmf/2026/rmf/reglas/regla-11.1.1.md) |
+| RMF | regla 11.18.1 (adicionada por la 1a RM) | 1 | texto | [regla-11.18.1.md](../../rmf/2026/1rm/reglas/regla-11.18.1.md) |
+| RMF | regla 2.1.52 (adicionada por la 4a RM) | 1 | texto | [regla-2.1.52.md](../../rmf/2026/4rm/reglas/regla-2.1.52.md) |
 | RMF | regla 3.11.10 | 1 | texto | [regla-3.11.10.md](../../rmf/2026/rmf/reglas/regla-3.11.10.md) |
 | RMF | regla 3.13.18 | 1 | texto | [regla-3.13.18.md](../../rmf/2026/rmf/reglas/regla-3.13.18.md) |
 | RMF | regla 3.13.20 | 1 | texto | [regla-3.13.20.md](../../rmf/2026/rmf/reglas/regla-3.13.20.md) |

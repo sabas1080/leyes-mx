@@ -45,6 +45,18 @@ export function notas(cuerpo) {
 
 const esDir = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
 
+function leerRegla(ruta) {
+  const [fm, cuerpo] = parseFrontMatter(fs.readFileSync(ruta, "utf8"));
+  const [contenido, fundamento = ""] = cuerpo.split(/\n## Fundamento[^\n]*\n/, 2);
+  return { fm, ruta, fundamento: strip(fundamento), texto: strip(contenido.replace(/^\s*# Regla[^\n]*\n/, "")) };
+}
+
+const esModificacion = (resolucion) => resolucion.meta.tipo === "modificacion";
+const adicionCompleta = (fm) => fm.cambio === "adicion" && fm.alcance === "";
+const nombreModificacion = (fm, meta) => fm.resolucion ?? `${meta.numero}a RM`;
+const compararPublicacion = (a, b) =>
+  String(a.publicacion_dof ?? "").localeCompare(String(b.publicacion_dof ?? "")) || a.numero - b.numero;
+
 export class Almacen {
   constructor(raiz) {
     this.raiz = raiz;
@@ -219,24 +231,38 @@ export class Almacen {
     const res = [];
     for (const n of fs.readdirSync(base).sort()) {
       const dir = path.join(base, n);
-      if (!esDir(path.join(dir, "reglas"))) continue;
       const meta = this.leerMeta(dir);
-      if (meta?.sigla) res.push({ sigla: meta.sigla, carpeta: n, dir, meta });
+      if (meta?.sigla && (meta.tipo === "modificacion" || esDir(path.join(dir, "reglas")))) {
+        res.push({ sigla: meta.sigla, carpeta: n, dir, meta });
+      }
     }
     return res;
   }
 
-  /** Todas las reglas de todas las resoluciones, para indexarlas: {fm, texto, ruta}. */
+  /** Reglas originales y adiciones completas bajo la sigla de la resolución que modifican. */
   *recorrerReglas() {
     for (const anio of this.aniosReglas()) {
-      for (const r of this.resoluciones(anio)) {
+      const resoluciones = this.resoluciones(anio);
+      const originales = resoluciones.filter((r) => !esModificacion(r));
+      const modificaciones = resoluciones.filter(esModificacion).sort((a, b) => compararPublicacion(a.meta, b.meta));
+      const vistas = new Set();
+      for (const r of [...originales, ...modificaciones]) {
         const dir = path.join(r.dir, "reglas");
+        if (!esDir(dir)) continue;
         for (const n of fs.readdirSync(dir).sort()) {
           if (!/^regla-.*\.md$/.test(n)) continue;
-          const ruta = path.join(dir, n);
-          const [fm, cuerpo] = parseFrontMatter(fs.readFileSync(ruta, "utf8"));
-          yield { fm: { ...fm, ley: fm.ley ?? r.sigla, regla: String(fm.regla ?? n.slice(6, -3)), vigencia_anio: fm.vigencia_anio ?? anio }, ruta,
-            texto: strip(cuerpo.split("\n## Fundamento", 1)[0].replace(/^\s*# Regla[^\n]*\n/, "")) };
+          const { fm, texto, ruta } = leerRegla(path.join(dir, n));
+          const modificacion = esModificacion(r);
+          const regla = String(fm.regla ?? n.slice(6, -3));
+          const ley = modificacion ? r.meta.modifica : (fm.ley ?? r.sigla);
+          const clave = `${String(ley).toUpperCase()}|${regla}`;
+          if (modificacion && (!adicionCompleta(fm) || vistas.has(clave))) continue;
+          vistas.add(clave);
+          if (modificacion) {
+            fm.adicionada_por = nombreModificacion(fm, r.meta);
+            fm.estatus ??= "vigente";
+          }
+          yield { fm: { ...fm, ley, regla, vigencia_anio: fm.vigencia_anio ?? anio }, texto, ruta };
         }
       }
     }
@@ -254,26 +280,69 @@ export class Almacen {
     return /^\d{1,2}(\.\d{1,3}){1,4}$/.test(t) ? t : null;
   }
 
-  /** Devuelve la ficha de la regla o null si no existe (nunca inventa). Lanza Error si el número no es de una regla. */
+  _leerModificaciones(id, resoluciones, sigla) {
+    const archivos = [];
+    for (const r of resoluciones) {
+      if (!esModificacion(r) || String(r.meta.modifica).toUpperCase() !== sigla) continue;
+      const ruta = path.join(r.dir, "reglas", `regla-${id}.md`);
+      if (!fs.existsSync(ruta)) continue;
+      const archivo = leerRegla(ruta);
+      const { fm } = archivo;
+      const cambio = {
+        resolucion: nombreModificacion(fm, r.meta), numero: fm.numero ?? r.meta.numero,
+        publicacion_dof: fm.publicacion_dof ?? r.meta.publicacion_dof, cambio: fm.cambio,
+        alcance: fm.alcance ?? "", titulo: fm.titulo ?? null, texto: archivo.texto,
+        ruta: path.relative(this.raiz, ruta).split(path.sep).join("/"),
+      };
+      archivos.push({ ...archivo, cambio, resolucion: r });
+    }
+    return archivos.sort((a, b) => compararPublicacion(a.cambio, b.cambio));
+  }
+
+  modificacionesDe(regla, { anio = null, sigla = "RMF" } = {}) {
+    const id = this.normalizarRegla(regla);
+    if (!id) throw new Error(`regla no reconocida: ${JSON.stringify(regla)} (se espera un número como 2.7.1.1)`);
+    const a = anio ?? this.aniosReglas().at(-1);
+    return this._leerModificaciones(id, this.resoluciones(a), String(sigla).toUpperCase()).map((m) => m.cambio);
+  }
+
+  /** Devuelve la ficha de la regla o null si no existe. */
   obtenerRegla(regla, { anio = null, sigla = "RMF" } = {}) {
     const id = this.normalizarRegla(regla);
     if (!id) throw new Error(`regla no reconocida: ${JSON.stringify(regla)} (se espera un número como 2.7.1.1)`);
-    const anios = this.aniosReglas();
-    const a = anio ?? (anios.length ? Math.max(...anios) : null);
-    if (a === null) return null;
-    const r = this.resoluciones(a).find((x) => x.sigla.toUpperCase() === String(sigla).toUpperCase());
-    if (!r) return null;
-    const f = path.join(r.dir, "reglas", `regla-${id}.md`);
-    if (!fs.existsSync(f)) return null;
-    const [fm, cuerpo] = parseFrontMatter(fs.readFileSync(f, "utf8"));
-    return {
-      ley: fm.ley ?? r.sigla, nombre_ley: fm.nombre_ley ?? r.meta.nombre_oficial ?? null, regla: fm.regla ?? id, titulo: fm.titulo ?? null,
-      ubicacion: fm.ubicacion ?? null, anio_vigencia: fm.vigencia_anio ?? a, publicacion_dof: fm.publicacion_dof ?? null, estatus: fm.estatus ?? null,
-      fundamento: fm.fundamento ?? "", referencias_leyes: fm.referencias_leyes ?? {}, referencias_reglas: fm.referencias_reglas ?? [],
+    const a = anio ?? this.aniosReglas().at(-1);
+    if (a === undefined) return null;
+    const resoluciones = this.resoluciones(a);
+    const siglaNormalizada = String(sigla).toUpperCase();
+    const r = resoluciones.find((x) => x.sigla.toUpperCase() === siglaNormalizada);
+    const ruta = r && path.join(r.dir, "reglas", `regla-${id}.md`);
+    const original = ruta && fs.existsSync(ruta) ? leerRegla(ruta) : null;
+    const archivos = this._leerModificaciones(id, resoluciones, siglaNormalizada);
+    const adicion = original ? null : archivos.find((m) => adicionCompleta(m.fm));
+    const fuente = original ?? adicion;
+    if (!fuente) return null;
+    const { fm, texto } = fuente;
+    const meta = r?.meta ?? adicion.resolucion.meta;
+    const ficha = {
+      ley: fm.ley ?? r?.sigla ?? adicion.resolucion.meta.modifica,
+      nombre_ley: fm.nombre_ley ?? meta.nombre_oficial ?? null, regla: fm.regla ?? id, titulo: fm.titulo ?? null,
+      ubicacion: fm.ubicacion ?? null, anio_vigencia: fm.vigencia_anio ?? a, publicacion_dof: fm.publicacion_dof ?? null,
+      estatus: fm.estatus ?? (adicion ? "vigente" : null),
+      fundamento: fm.fundamento ?? (adicion ? adicion.fundamento : ""),
+      referencias_leyes: fm.referencias_leyes ?? {}, referencias_reglas: fm.referencias_reglas ?? [],
       pagina_pdf: fm.pagina_pdf ?? null, fuente_url: fm.fuente_url ?? null, fecha_descarga: fm.fecha_descarga ?? null,
-      modificaciones_aplicadas: r.meta.modificaciones_aplicadas ?? [],
-      texto: strip(cuerpo.split("\n## Fundamento", 1)[0].replace(/^\s*# Regla[^\n]*\n/, "")),
-      ruta: path.relative(this.raiz, f).split(path.sep).join("/"),
+      modificaciones_aplicadas: meta.modificaciones_aplicadas ?? [], texto,
+      ruta: path.relative(this.raiz, fuente.ruta).split(path.sep).join("/"),
+    };
+    if (!resoluciones.some((x) => esModificacion(x) && String(x.meta.modifica).toUpperCase() === siglaNormalizada)) {
+      return ficha;
+    }
+    const modificaciones = archivos.map((m) => m.cambio);
+    const derogacion = modificaciones.findLast((m) => m.cambio === "derogacion");
+    return {
+      ...ficha, modificaciones, estatus_vigente: derogacion ? "derogada" : ficha.estatus,
+      origen: adicion ? `adicionada por la ${adicion.cambio.resolucion}` : ficha.ley,
+      ...(derogacion ? { derogada_desde: derogacion.publicacion_dof } : {}),
     };
   }
 
@@ -327,10 +396,13 @@ export class Almacen {
     const t = this._temas[info.anio].idx.temas[id];
     if (!t) return null;
     const DONDE = { e: "encabezado", t: "texto", f: "fundamento" };
-    let todos = t.entradas.map(([l, i, p, d]) => ({ ley: l, id: i, puntaje: p, donde: [...d].map((x) => DONDE[x]) }));
+    let todos = t.entradas.map(([l, i, p, d, adicionadaPor]) => ({
+      ley: l, id: i, puntaje: p, donde: [...d].map((x) => DONDE[x]),
+      ...(adicionadaPor ? { adicionada_por: adicionadaPor } : {}),
+    }));
     if (ley) todos = todos.filter((x) => x.ley.toUpperCase() === String(ley).toUpperCase());
     todos = todos.filter((x) => x.puntaje >= minimo).sort((x, y) => y.puntaje - x.puntaje || x.ley.localeCompare(y.ley) || compararIds(x.id, y.id));
-    const regla = (x) => /^\d+(\.\d+)+$/.test(x.id) && this.resoluciones(info.anio).some((r) => r.sigla === x.ley);
+    const regla = (x) => x.adicionada_por || (/^\d+(\.\d+)+$/.test(x.id) && this.resoluciones(info.anio).some((r) => r.sigla === x.ley));
     const lista = todos.slice(0, limite).map((x) => {
       x.tipo = regla(x) ? "regla" : "articulo";
       try {

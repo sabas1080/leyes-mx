@@ -232,7 +232,14 @@ export class IndiceReglas extends IndiceLexico {
         yield { fm: { ...fm, articulo: fm.regla, _encabezado: clave, _texto: texto }, texto: `${clave}\n${texto}`, ruta };
       }
     } });
-    this.docs.forEach((d) => { d.texto = d.fm._texto; d.titulo = d.fm.titulo ?? null; d.ubicacion = d.fm.ubicacion ?? null; d.publicacion = d.fm.publicacion_dof ?? null; delete d.fm; });
+    this.docs.forEach((d) => {
+      d.texto = d.fm._texto;
+      d.titulo = d.fm.titulo ?? null;
+      d.ubicacion = d.fm.ubicacion ?? null;
+      d.publicacion = d.fm.publicacion_dof ?? null;
+      if (d.fm.adicionada_por) d.adicionada_por = d.fm.adicionada_por;
+      delete d.fm;
+    });
   }
 
   /**
@@ -299,6 +306,7 @@ export class IndiceReglas extends IndiceLexico {
       const x = this.docs[d];
       const o = { ley: x.ley, regla: x.articulo, titulo: x.titulo, ubicacion: x.ubicacion, anio_vigencia: x.anio, publicacion_dof: x.publicacion, estatus: x.estatus,
         fragmento: fragmento(x.texto, [consulta, ...agregados].join(" "), 220, toks), ruta: x.ruta, relevancia: Math.round(score * 100) / 100 };
+      if (x.adicionada_por) o.adicionada_por = x.adicionada_por;
       if (marcados.has(d)) o.relacionado_por_glosario = true;
       return o;
     });

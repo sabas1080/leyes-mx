@@ -4,7 +4,7 @@ Estímulos fiscales, decretos de estímulos y la región fronteriza.
 
 Palabras: estímulo fiscal, estímulos fiscales, región fronteriza, Plan México.
 
-159 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+162 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -72,11 +72,13 @@ Palabras: estímulo fiscal, estímulos fiscales, región fronteriza, Plan Méxic
 | RMF | regla 11.12.3 | 7 | encabezado, texto | [regla-11.12.3.md](../../rmf/2026/rmf/reglas/regla-11.12.3.md) |
 | RMF | regla 11.13.2 | 7 | encabezado, texto | [regla-11.13.2.md](../../rmf/2026/rmf/reglas/regla-11.13.2.md) |
 | RMF | regla 11.13.6 | 7 | encabezado, texto | [regla-11.13.6.md](../../rmf/2026/rmf/reglas/regla-11.13.6.md) |
+| RMF | regla 11.18.3 (adicionada por la 1a RM) | 7 | encabezado, texto | [regla-11.18.3.md](../../rmf/2026/1rm/reglas/regla-11.18.3.md) |
 | RMF | regla 9.2.12 | 7 | encabezado, texto | [regla-9.2.12.md](../../rmf/2026/rmf/reglas/regla-9.2.12.md) |
 | RMF | regla 9.2.5 | 7 | encabezado, texto | [regla-9.2.5.md](../../rmf/2026/rmf/reglas/regla-9.2.5.md) |
 | LISR | 204 | 6 | encabezado, texto | [art-0204.md](../../leyes/2026/LISR/art-0204.md) |
 | RLISR | 307 | 6 | encabezado, texto | [art-0307.md](../../leyes/2026/RLISR/art-0307.md) |
 | RMF | regla 11.10.2 | 6 | encabezado, texto | [regla-11.10.2.md](../../rmf/2026/rmf/reglas/regla-11.10.2.md) |
+| RMF | regla 11.18.2 (adicionada por la 1a RM) | 6 | encabezado, texto | [regla-11.18.2.md](../../rmf/2026/1rm/reglas/regla-11.18.2.md) |
 | RMF | regla 11.4.3 | 6 | encabezado | [regla-11.4.3.md](../../rmf/2026/rmf/reglas/regla-11.4.3.md) |
 | RMF | regla 11.4.9 | 6 | encabezado, texto | [regla-11.4.9.md](../../rmf/2026/rmf/reglas/regla-11.4.9.md) |
 | RMF | regla 9.1.11 | 6 | encabezado, texto | [regla-9.1.11.md](../../rmf/2026/rmf/reglas/regla-9.1.11.md) |
@@ -164,6 +166,7 @@ Palabras: estímulo fiscal, estímulos fiscales, región fronteriza, Plan Méxic
 | RMF | regla 11.12.5 | 1 | texto | [regla-11.12.5.md](../../rmf/2026/rmf/reglas/regla-11.12.5.md) |
 | RMF | regla 11.13.13 | 1 | texto | [regla-11.13.13.md](../../rmf/2026/rmf/reglas/regla-11.13.13.md) |
 | RMF | regla 11.13.9 | 1 | texto | [regla-11.13.9.md](../../rmf/2026/rmf/reglas/regla-11.13.9.md) |
+| RMF | regla 11.7.3 (adicionada por la 1a RM) | 1 | texto | [regla-11.7.3.md](../../rmf/2026/1rm/reglas/regla-11.7.3.md) |
 | RMF | regla 2.7.5.8 | 1 | texto | [regla-2.7.5.8.md](../../rmf/2026/rmf/reglas/regla-2.7.5.8.md) |
 | RMF | regla 3.20.1 | 1 | texto | [regla-3.20.1.md](../../rmf/2026/rmf/reglas/regla-3.20.1.md) |
 | RMF | regla 9.2.11 | 1 | texto | [regla-9.2.11.md](../../rmf/2026/rmf/reglas/regla-9.2.11.md) |

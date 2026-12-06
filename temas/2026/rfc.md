@@ -4,7 +4,7 @@ Registro Federal de Contribuyentes, avisos, domicilio fiscal y constancia de sit
 
 Palabras: Registro Federal de Contribuyentes, inscripción en el RFC, constancia de situación fiscal, domicilio fiscal, cédula de identificación fiscal, clave en el RFC, suspensión de actividades, aviso de cambio de domicilio, actividades económicas y obligaciones.
 
-249 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+251 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -231,6 +231,7 @@ Palabras: Registro Federal de Contribuyentes, inscripción en el RFC, constancia
 | RLIVA | 27 | 1 | texto | [art-0027.md](../../leyes/2026/RLIVA/art-0027.md) |
 | RLIVA | 78 | 1 | texto | [art-0078.md](../../leyes/2026/RLIVA/art-0078.md) |
 | RMF | regla 1.2 | 1 | texto | [regla-1.2.md](../../rmf/2026/rmf/reglas/regla-1.2.md) |
+| RMF | regla 11.18.2 (adicionada por la 1a RM) | 1 | texto | [regla-11.18.2.md](../../rmf/2026/1rm/reglas/regla-11.18.2.md) |
 | RMF | regla 11.9.15 | 1 | texto | [regla-11.9.15.md](../../rmf/2026/rmf/reglas/regla-11.9.15.md) |
 | RMF | regla 11.9.21 | 1 | texto | [regla-11.9.21.md](../../rmf/2026/rmf/reglas/regla-11.9.21.md) |
 | RMF | regla 12.1.10 | 1 | texto | [regla-12.1.10.md](../../rmf/2026/rmf/reglas/regla-12.1.10.md) |
@@ -257,3 +258,4 @@ Palabras: Registro Federal de Contribuyentes, inscripción en el RFC, constancia
 | RMF | regla 5.2.39 | 1 | texto | [regla-5.2.39.md](../../rmf/2026/rmf/reglas/regla-5.2.39.md) |
 | RMF | regla 7.25 | 1 | texto | [regla-7.25.md](../../rmf/2026/rmf/reglas/regla-7.25.md) |
 | RMF | regla 8.7 | 1 | texto | [regla-8.7.md](../../rmf/2026/rmf/reglas/regla-8.7.md) |
+| RMF | regla 9.1.24 (adicionada por la 1a RM) | 1 | texto | [regla-9.1.24.md](../../rmf/2026/1rm/reglas/regla-9.1.24.md) |

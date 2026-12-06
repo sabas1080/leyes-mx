@@ -4,7 +4,7 @@ Qué ingresos se acumulan, cuándo y cómo.
 
 Palabras: ingresos acumulables, ingreso acumulable, acumulación de ingresos, de los ingresos.
 
-296 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+297 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -298,6 +298,7 @@ Palabras: ingresos acumulables, ingreso acumulable, acumulación de ingresos, de
 | RLISR | 72 | 1 | texto | [art-0072.md](../../leyes/2026/RLISR/art-0072.md) |
 | RMF | regla 11.11.1 | 1 | texto | [regla-11.11.1.md](../../rmf/2026/rmf/reglas/regla-11.11.1.md) |
 | RMF | regla 11.13.1 | 1 | texto | [regla-11.13.1.md](../../rmf/2026/rmf/reglas/regla-11.13.1.md) |
+| RMF | regla 2.1.52 (adicionada por la 4a RM) | 1 | texto | [regla-2.1.52.md](../../rmf/2026/4rm/reglas/regla-2.1.52.md) |
 | RMF | regla 3.1.4 | 1 | texto | [regla-3.1.4.md](../../rmf/2026/rmf/reglas/regla-3.1.4.md) |
 | RMF | regla 3.11.1 | 1 | texto | [regla-3.11.1.md](../../rmf/2026/rmf/reglas/regla-3.11.1.md) |
 | RMF | regla 3.3.1.30 | 1 | texto | [regla-3.3.1.30.md](../../rmf/2026/rmf/reglas/regla-3.3.1.30.md) |

@@ -4,7 +4,7 @@ Intereses reales, instituciones del sistema financiero y ajuste por inflación.
 
 Palabras: interés real, intereses reales, sistema financiero, ajuste anual por inflación, instituciones del sistema financiero, instituciones de crédito, instituciones de seguros, almacenes generales de depósito, casas de bolsa.
 
-213 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+214 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -211,6 +211,7 @@ Palabras: interés real, intereses reales, sistema financiero, ajuste anual por 
 | RLIVA | 16 | 1 | texto | [art-0016.md](../../leyes/2026/RLIVA/art-0016.md) |
 | RLSAR | 3 | 1 | texto | [art-0003.md](../../leyes/2026/RLSAR/art-0003.md) |
 | RLSAR | 64 | 1 | texto | [art-0064.md](../../leyes/2026/RLSAR/art-0064.md) |
+| RMF | regla 2.1.52 (adicionada por la 4a RM) | 1 | texto | [regla-2.1.52.md](../../rmf/2026/4rm/reglas/regla-2.1.52.md) |
 | RMF | regla 2.3.5 | 1 | texto | [regla-2.3.5.md](../../rmf/2026/rmf/reglas/regla-2.3.5.md) |
 | RMF | regla 2.8.1.7 | 1 | texto | [regla-2.8.1.7.md](../../rmf/2026/rmf/reglas/regla-2.8.1.7.md) |
 | RMF | regla 2.8.1.9 | 1 | texto | [regla-2.8.1.9.md](../../rmf/2026/rmf/reglas/regla-2.8.1.9.md) |

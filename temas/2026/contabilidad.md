@@ -4,7 +4,7 @@ Contabilidad electrónica, libros, catálogo de cuentas y balanza de comprobaci�
 
 Palabras: contabilidad electrónica, registros contables, libros de contabilidad, balanza de comprobación, catálogo de cuentas, sistema de registro contable, contabilidad.
 
-121 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+122 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -120,6 +120,7 @@ Palabras: contabilidad electrónica, registros contables, libros de contabilidad
 | RLISR | 44 | 1 | texto | [art-0044.md](../../leyes/2026/RLISR/art-0044.md) |
 | RLISR | 56 | 1 | texto | [art-0056.md](../../leyes/2026/RLISR/art-0056.md) |
 | RLISR | 76 | 1 | texto | [art-0076.md](../../leyes/2026/RLISR/art-0076.md) |
+| RMF | regla 11.18.2 (adicionada por la 1a RM) | 1 | texto | [regla-11.18.2.md](../../rmf/2026/1rm/reglas/regla-11.18.2.md) |
 | RMF | regla 2.7.6.2 | 1 | texto | [regla-2.7.6.2.md](../../rmf/2026/rmf/reglas/regla-2.7.6.2.md) |
 | RMF | regla 2.9.7 | 1 | texto | [regla-2.9.7.md](../../rmf/2026/rmf/reglas/regla-2.9.7.md) |
 | RMF | regla 3.10.1.20 | 1 | texto | [regla-3.10.1.20.md](../../rmf/2026/rmf/reglas/regla-3.10.1.20.md) |

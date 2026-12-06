@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { Almacen } from "../src/almacen.js";
+import { Almacen, parseFrontMatter } from "../src/almacen.js";
 import { Indice, IndiceReglas, buscarTodo, plegar } from "../src/indice.js";
 import { REPO, AQUI } from "./ayuda.js";
 
@@ -14,9 +14,29 @@ const glosario = alm.glosario();
 const buscar = (q, op = {}) => buscarTodo(alm, { leyes: () => leyes, reglas: () => reglas }, q, { glosario, ...op });
 
 test("se indexan todas las reglas de la base", () => {
-  const archivos = alm.aniosReglas().flatMap((a) => alm.resoluciones(a).flatMap((r) => fs.readdirSync(path.join(r.dir, "reglas")).filter((n) => /^regla-.*\.md$/.test(n))));
-  assert.equal(reglas.docs.length, archivos.length);
-  assert.ok(archivos.length > 1000);
+  const archivos = new Set();
+  for (const anio of alm.aniosReglas()) {
+    const resoluciones = alm.resoluciones(anio);
+    for (const r of resoluciones.filter((r) => r.meta.tipo !== "modificacion")) {
+      const dir = path.join(r.dir, "reglas");
+      for (const n of fs.readdirSync(dir).filter((n) => /^regla-.*\.md$/.test(n))) {
+        archivos.add(path.relative(REPO, path.join(dir, n)).split(path.sep).join("/"));
+      }
+    }
+    for (const r of resoluciones.filter((r) => r.meta.tipo === "modificacion")) {
+      const dir = path.join(r.dir, "reglas");
+      if (!fs.existsSync(dir)) continue;
+      for (const n of fs.readdirSync(dir).filter((n) => /^regla-.*\.md$/.test(n))) {
+        const [fm] = parseFrontMatter(fs.readFileSync(path.join(dir, n), "utf8"));
+        if (fm.cambio === "adicion" && fm.alcance === "") {
+          archivos.add(path.relative(REPO, path.join(dir, n)).split(path.sep).join("/"));
+        }
+      }
+    }
+  }
+  assert.deepEqual(new Set(reglas.docs.map((d) => d.ruta)), archivos);
+  assert.equal(reglas.docs.length, archivos.size);
+  assert.ok(archivos.size > 1000);
 });
 
 for (const c of casos) {

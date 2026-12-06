@@ -4,7 +4,7 @@ Impuesto especial sobre producción y servicios, tabacos, bebidas y alimentos no
 
 Palabras: impuesto especial sobre producción y servicios, IEPS, bebidas saborizadas, tabacos labrados, cigarros, bebidas alcohólicas, cerveza, alimentos no básicos, plaguicidas, marbete, precinto, alcohol desnaturalizado, mieles incristalizables, bebidas energizantes, alta densidad calórica, combustibles fósiles, combustible fósil, gasolinas y diésel, cuota por litro, servicios digitales, plataformas digitales de intermediación, juegos con apuestas y sorteos, redes públicas de telecomunicaciones. Reglas cuyo fundamento cita: LIEPS.
 
-212 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+214 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -201,8 +201,10 @@ Palabras: impuesto especial sobre producción y servicios, IEPS, bebidas saboriz
 | LISR | 148 | 2 | texto | [art-0148.md](../../leyes/2026/LISR/art-0148.md) |
 | LISR | 28 | 2 | texto | [art-0028.md](../../leyes/2026/LISR/art-0028.md) |
 | LIVA | 2-A | 2 | texto | [art-0002-A.md](../../leyes/2026/LIVA/art-0002-A.md) |
+| RMF | regla 11.7.3 (adicionada por la 1a RM) | 2 | texto | [regla-11.7.3.md](../../rmf/2026/1rm/reglas/regla-11.7.3.md) |
 | RMF | regla 2.12.7 | 2 | texto | [regla-2.12.7.md](../../rmf/2026/rmf/reglas/regla-2.12.7.md) |
 | RMF | regla 2.7.5.4 | 2 | texto | [regla-2.7.5.4.md](../../rmf/2026/rmf/reglas/regla-2.7.5.4.md) |
+| RMF | regla 9.1.24 (adicionada por la 1a RM) | 2 | texto | [regla-9.1.24.md](../../rmf/2026/1rm/reglas/regla-9.1.24.md) |
 | RMF | regla 9.4.3 | 2 | texto | [regla-9.4.3.md](../../rmf/2026/rmf/reglas/regla-9.4.3.md) |
 | CFF | 30-B | 1 | texto | [art-0030-B.md](../../leyes/2026/CFF/art-0030-B.md) |
 | CFF | 32-G | 1 | texto | [art-0032-G.md](../../leyes/2026/CFF/art-0032-G.md) |

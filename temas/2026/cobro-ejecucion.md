@@ -4,7 +4,7 @@ Procedimiento administrativo de ejecución, embargo, garantía del interés fisc
 
 Palabras: procedimiento administrativo de ejecución, embargo, garantía del interés fiscal, remate, crédito fiscal, pago en parcialidades, pago diferido, prescripción, caducidad.
 
-319 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+320 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -279,6 +279,7 @@ Palabras: procedimiento administrativo de ejecución, embargo, garantía del int
 | LISR | 204 | 2 | texto | [art-0204.md](../../leyes/2026/LISR/art-0204.md) |
 | LSS | 40-D | 2 | texto | [art-0040-D.md](../../leyes/2026/LSS/art-0040-D.md) |
 | RACERF | 192 | 2 | texto | [art-0192.md](../../leyes/2026/RACERF/art-0192.md) |
+| RMF | regla 11.18.2 (adicionada por la 1a RM) | 2 | texto | [regla-11.18.2.md](../../rmf/2026/1rm/reglas/regla-11.18.2.md) |
 | RMF | regla 2.3.9 | 2 | texto | [regla-2.3.9.md](../../rmf/2026/rmf/reglas/regla-2.3.9.md) |
 | RMF | regla 3.3.1.14 | 2 | texto | [regla-3.3.1.14.md](../../rmf/2026/rmf/reglas/regla-3.3.1.14.md) |
 | RMF | regla 9.2.8 | 2 | texto | [regla-9.2.8.md](../../rmf/2026/rmf/reglas/regla-9.2.8.md) |

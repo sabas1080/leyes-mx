@@ -4,7 +4,7 @@ Infracciones fiscales, multas, sanciones y recargos.
 
 Palabras: infracción, multa, sanción, recargos, reducción de multas.
 
-317 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+319 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -138,6 +138,7 @@ Palabras: infracción, multa, sanción, recargos, reducción de multas.
 | LIF | 19 | 8 | texto | [art-0019.md](../../leyes/2026/LIF/art-0019.md) |
 | LSAR | 100-B | 8 | encabezado, texto | [art-0100-B.md](../../leyes/2026/LSAR/art-0100-B.md) |
 | RMF | regla 2.1.20 | 8 | encabezado, texto | [regla-2.1.20.md](../../rmf/2026/rmf/reglas/regla-2.1.20.md) |
+| RMF | regla 2.1.52 (adicionada por la 4a RM) | 8 | encabezado, texto | [regla-2.1.52.md](../../rmf/2026/4rm/reglas/regla-2.1.52.md) |
 | RMF | regla 3.1.23 | 8 | encabezado, texto | [regla-3.1.23.md](../../rmf/2026/rmf/reglas/regla-3.1.23.md) |
 | CFF | 113-bis | 7 | encabezado | [art-0113-bis.md](../../leyes/2026/CFF/art-0113-bis.md) |
 | CFF | 115 | 7 | encabezado, texto | [art-0115.md](../../leyes/2026/CFF/art-0115.md) |
@@ -318,6 +319,7 @@ Palabras: infracción, multa, sanción, recargos, reducción de multas.
 | RLSAR | 137 | 1 | texto | [art-0137.md](../../leyes/2026/RLSAR/art-0137.md) |
 | RLSAR | 56 | 1 | texto | [art-0056.md](../../leyes/2026/RLSAR/art-0056.md) |
 | RMF | regla 1.5 | 1 | texto | [regla-1.5.md](../../rmf/2026/rmf/reglas/regla-1.5.md) |
+| RMF | regla 11.18.3 (adicionada por la 1a RM) | 1 | texto | [regla-11.18.3.md](../../rmf/2026/1rm/reglas/regla-11.18.3.md) |
 | RMF | regla 11.9.12 | 1 | texto | [regla-11.9.12.md](../../rmf/2026/rmf/reglas/regla-11.9.12.md) |
 | RMF | regla 11.9.21 | 1 | texto | [regla-11.9.21.md](../../rmf/2026/rmf/reglas/regla-11.9.21.md) |
 | RMF | regla 2.7.5.6 | 1 | texto | [regla-2.7.5.6.md](../../rmf/2026/rmf/reglas/regla-2.7.5.6.md) |

@@ -4,7 +4,7 @@ Administradoras de fondos para el retiro, sociedades de inversión, cuentas indi
 
 Palabras: sistemas de ahorro para el retiro, administradoras de fondos para el retiro, administradoras, sociedades de inversión especializadas de fondos para el retiro, sociedades de inversión, Comisión Nacional del Sistema de Ahorro para el Retiro, cuentas individuales, aportaciones voluntarias, aportaciones complementarias de retiro, fondos de previsión social, empresas operadoras, Base de Datos Nacional SAR, traspaso de cuentas individuales, trabajadores no afiliados, intervención administrativa, subcuenta de retiro.
 
-366 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+367 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -280,6 +280,7 @@ Palabras: sistemas de ahorro para el retiro, administradoras de fondos para el r
 | RLSAR | 95 | 5 | encabezado | [art-0095.md](../../leyes/2026/RLSAR/art-0095.md) |
 | RLSAR | 96 | 5 | encabezado | [art-0096.md](../../leyes/2026/RLSAR/art-0096.md) |
 | RLSAR | 97 | 5 | encabezado | [art-0097.md](../../leyes/2026/RLSAR/art-0097.md) |
+| RMF | regla 3.5.23 (adicionada por la 1a RM) | 5 | encabezado | [regla-3.5.23.md](../../rmf/2026/1rm/reglas/regla-3.5.23.md) |
 | CFF | 40-A | 4 | texto | [art-0040-A.md](../../leyes/2026/CFF/art-0040-A.md) |
 | LISR | 133 | 4 | texto | [art-0133.md](../../leyes/2026/LISR/art-0133.md) |
 | LSAR | 104 | 4 | texto | [art-0104.md](../../leyes/2026/LSAR/art-0104.md) |
