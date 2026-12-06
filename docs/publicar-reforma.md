@@ -17,6 +17,8 @@ El texto consolidado sale del PDF de la Cámara de Diputados (no de lo que dice 
 python3 scripts/revisar_reformas.py --dry-run          # confirma el cambio de fecha en la(s) ley(es)
 ```
 
+La revisión compara cada ley con su última capa por fecha de entrada en vigor, incluso si la vigencia empieza más adelante. Si el encabezado coincide con la fecha de esa capa, el cambio de sha256 no genera un aviso. Para la LIF usa la capa y la URL del ejercicio configurado o indicado con `--anio`.
+
 Si el PDF de la Cámara aún no refleja el decreto, esperar. No se arma el texto a mano con los proyectos.
 
 ## 2. Generar la capa del año nuevo
