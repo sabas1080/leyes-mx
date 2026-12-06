@@ -26,7 +26,18 @@ export const versionActual = () => leerLinea(archivoActual());
 export const versionAnterior = () => leerLinea(archivoAnterior());
 
 export function leerConfig() {
-  try { return JSON.parse(fs.readFileSync(archivoConfig(), "utf8")); } catch { return {}; }
+  try {
+    const config = JSON.parse(fs.readFileSync(archivoConfig(), "utf8"));
+    return config && typeof config === "object" && !Array.isArray(config) ? config : {};
+  } catch { return {}; }
+}
+
+export function guardarConfig(config) {
+  fs.mkdirSync(carpetaBase(), { recursive: true });
+  const ruta = archivoConfig();
+  const tmp = `${ruta}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(config, null, 2) + "\n");
+  fs.renameSync(tmp, ruta);
 }
 
 /**

@@ -4,9 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { leerConfig } from "./rutas.js";
 
 export const NOMBRE = "leyes-mx";
-export const ARGS = ["-y", "leyes-mx", "servir"];
+export const ARGS = ["-y", NOMBRE, "servir"];
+
 export const CLIENTES = ["claude-desktop", "claude-code", "codex", "cursor"];
 const GUI = new Set(["claude-desktop", "cursor"]); // apps de escritorio: heredan un PATH reducido
 
@@ -68,19 +71,43 @@ export function rutaInstrucciones(cliente) {
   return null;
 }
 
-/** Entrada MCP para el cliente. Los clientes de escritorio reciben ruta absoluta de npx y su carpeta en PATH (PATH reducido). */
-export function entradaPara(cliente, { rutaAbsoluta } = {}) {
-  const abs = rutaAbsoluta ?? GUI.has(cliente);
-  const npx = process.platform === "win32" ? null : buscarEnPath("npx");
-  if (abs && npx) {
-    const dir = path.dirname(npx);
-    return { command: npx, args: [...ARGS], env: { PATH: [dir, "/usr/local/bin", "/usr/bin", "/bin"].join(path.delimiter) } };
+/** npx guarda la especificación solicitada en el lockfile de su instalación temporal. */
+export function paqueteEnEjecucion() {
+  const raizNpx = fileURLToPath(new URL("../../../", import.meta.url));
+  if (path.basename(path.dirname(raizNpx)) === "_npx") {
+    try {
+      const lock = leerJson(path.join(raizNpx, "package-lock.json"));
+      const spec = lock.packages?.[""]?.dependencies?.[NOMBRE];
+      if (spec?.startsWith("file:")) return pathToFileURL(path.resolve(raizNpx, spec.slice(5))).href;
+      if (/^https?:/i.test(spec)) return spec;
+      const [solicitado] = leerJson(path.join(raizNpx, "package.json"))._npx?.packages || [];
+      if (solicitado === NOMBRE || solicitado?.startsWith(`${NOMBRE}@`)) return solicitado;
+      if (spec && spec !== "*") return `${NOMBRE}@${spec}`;
+    } catch { /* no se pudo determinar la especificación */ }
   }
-  return { command: "npx", args: [...ARGS] };
+  return NOMBRE;
+}
+
+/** Entrada MCP para el cliente. Los clientes de escritorio reciben ruta absoluta de npx y su carpeta en PATH (PATH reducido). */
+export function entradaPara(cliente, { rutaAbsoluta, paquete = leerConfig().paquete || NOMBRE } = {}) {
+  const abs = rutaAbsoluta ?? GUI.has(cliente);
+  const npx = abs && process.platform !== "win32" ? buscarEnPath("npx") : null;
+  const env = {};
+  if (npx) env.PATH = [path.dirname(npx), "/usr/local/bin", "/usr/bin", "/bin"].join(path.delimiter);
+  if (process.env.LEYES_MX_MANIFEST) env.LEYES_MX_MANIFEST = process.env.LEYES_MX_MANIFEST;
+  const entrada = { command: npx || "npx", args: ["-y", paquete, "servir"] };
+  if (Object.keys(env).length) entrada.env = env;
+  return entrada;
 }
 
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const esNuestra = (e) => !!e && Array.isArray(e.args) && e.args.includes("leyes-mx");
+
+function esNuestra(entrada, paqueteAnterior) {
+  const args = entrada?.args;
+  return Array.isArray(args) && (args.includes(NOMBRE) ||
+    (args.length === 3 && args[0] === "-y" && args[2] === "servir" &&
+      (args[1] === leerConfig().paquete || args[1] === paqueteAnterior)));
+}
 
 function respaldar(ruta) {
   if (!fs.existsSync(ruta)) return null;
@@ -129,7 +156,7 @@ function instalarJson(cliente, opts) {
   const { ruta, data, entrada } = estadoJson(cliente);
   let nueva = entradaPara(cliente, opts);
   if (cliente === "claude-code") nueva = { type: "stdio", ...nueva, env: nueva.env || {} };
-  if (entrada && !esNuestra(entrada)) return { cliente, ruta, estado: "omitido", detalle: `ya existe un servidor "${NOMBRE}" que no es de este paquete; no se toca` };
+  if (entrada && !esNuestra(entrada, opts.paqueteAnterior)) return { cliente, ruta, estado: "omitido", detalle: `ya existe un servidor "${NOMBRE}" que no es de este paquete; no se toca` };
   if (igual(entrada, nueva)) return { cliente, ruta, estado: "sin cambios", entrada: nueva };
   const res = { cliente, ruta, estado: entrada ? "actualizado" : "agregado", entrada: nueva };
   if (opts.dryRun) return { ...res, dryRun: true };
@@ -160,10 +187,11 @@ function instalarClaudeCode(opts) {
   const usarBinario = !opts.sinBinario && buscarEnPath("claude");
   if (!usarBinario) return { ...instalarJson("claude-code", opts), via: "archivo" };
   const entrada = entradaPara("claude-code", opts);
-  const comando = ["mcp", "add", "--transport", "stdio", "--scope", "user", NOMBRE, "--", entrada.command, ...entrada.args];
+  const env = Object.entries(entrada.env || {}).flatMap(([k, v]) => ["--env", `${k}=${v}`]);
+  const comando = ["mcp", "add", "--transport", "stdio", "--scope", "user", ...env, NOMBRE, "--", entrada.command, ...entrada.args];
   const previo = estadoJson("claude-code");
-  if (previo.entrada && !esNuestra(previo.entrada)) return { cliente: "claude-code", ruta: previo.ruta, estado: "omitido", detalle: `ya existe un servidor "${NOMBRE}" que no es de este paquete; no se toca` };
-  const mismo = previo.entrada && previo.entrada.command === entrada.command && igual(previo.entrada.args, entrada.args);
+  if (previo.entrada && !esNuestra(previo.entrada, opts.paqueteAnterior)) return { cliente: "claude-code", ruta: previo.ruta, estado: "omitido", detalle: `ya existe un servidor "${NOMBRE}" que no es de este paquete; no se toca` };
+  const mismo = previo.entrada && previo.entrada.command === entrada.command && igual(previo.entrada.args, entrada.args) && igual(previo.entrada.env || {}, entrada.env || {});
   if (mismo) return { cliente: "claude-code", ruta: previo.ruta, estado: "sin cambios", via: "claude mcp add", entrada };
   if (opts.dryRun) return { cliente: "claude-code", ruta: previo.ruta, estado: previo.entrada ? "actualizado" : "agregado", dryRun: true, via: "claude mcp add", comando: ["claude", ...comando].join(" "), entrada };
   if (previo.entrada) claude(["mcp", "remove", NOMBRE, "--scope", "user"]);
@@ -281,8 +309,8 @@ export function comandoRegistrado(cliente) {
   } catch { return null; }
 }
 
-export function bloqueJsonGenerico() {
-  return JSON.stringify({ mcpServers: { [NOMBRE]: { command: "npx", args: ARGS } } }, null, 2);
+export function bloqueJsonGenerico(paquete) {
+  return JSON.stringify({ mcpServers: { [NOMBRE]: entradaPara(null, { paquete }) } }, null, 2);
 }
 
 // ------------------------------------------------------------------ instrucciones (CLAUDE.md / AGENTS.md)

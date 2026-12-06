@@ -5,14 +5,20 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { leerTar } from "./tar.js";
-import { MANIFEST_URL_DEFECTO, archivoActual, archivoAnterior, carpetaBase, carpetaDatos, versionActual, versionAnterior } from "./rutas.js";
+import { MANIFEST_URL_DEFECTO, archivoActual, archivoAnterior, carpetaBase, carpetaDatos, leerConfig, versionActual, versionAnterior } from "./rutas.js";
 
 // 2: paquete con capas sin materializar (leyes/<año>/ solo con lo que cambia); este cliente resuelve la herencia (versiones.js). Un paquete
 // materializado (por omisión) sigue en esquema 1: lo leen también los clientes anteriores a las capas.
 export const ESQUEMA_SOPORTADO = 2;
 export const sha256 = (b) => crypto.createHash("sha256").update(b).digest("hex");
 
-export const urlManifest = () => process.env.LEYES_MX_MANIFEST || MANIFEST_URL_DEFECTO;
+export function manifestEfectivo(config = leerConfig()) {
+  if (process.env.LEYES_MX_MANIFEST) return { ref: process.env.LEYES_MX_MANIFEST, origen: "entorno" };
+  if (typeof config.manifest === "string" && config.manifest) return { ref: config.manifest, origen: "config" };
+  return { ref: MANIFEST_URL_DEFECTO, origen: "omisión" };
+}
+
+export const urlManifest = () => manifestEfectivo().ref;
 
 /** Lee un recurso desde https://, file:// o una ruta local. */
 export async function leerRecurso(ref, { timeoutMs = 60000 } = {}) {

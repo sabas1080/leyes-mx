@@ -12,7 +12,7 @@ import { VERSION } from "./version.js";
 import * as clientes from "./clientes.js";
 import * as datos from "./datos.js";
 import * as skill from "./skill.js";
-import { archivoConfig, carpetaBase, carpetaDatos, resolverDatos, versionActual, versionAnterior } from "./rutas.js";
+import { carpetaBase, carpetaDatos, guardarConfig, leerConfig, resolverDatos, versionActual, versionAnterior } from "./rutas.js";
 
 const AYUDA = `leyes-mx ${VERSION}: leyes fiscales y laborales de México en local, para tu asistente.
 
@@ -20,6 +20,7 @@ Uso: npx leyes-mx <comando> [opciones]
 
 Instalación
   instalar [--cliente claude-desktop|claude-code|codex|cursor|todos] [--dry-run] [--anio 2026]
+           [--manifest URL] [--paquete SPEC]
            [--instrucciones] [--si] [--ruta-absoluta] [--sin-binario] [--sin-datos] [--sin-skill]
                          descarga los datos, registra el servidor MCP en tus clientes y, donde aplica, copia la skill
   actualizar [--forzar]  baja la última versión de los datos y del glosario (verifica sha256) y refresca la skill
@@ -99,9 +100,8 @@ async function cmdActualizar(op) {
   return await actualizarDatos(op);
 }
 
-async function actualizarDatos(op) {
+async function actualizarDatos(op, ref = datos.urlManifest()) {
   if (process.env.LEYES_MX_DATOS) { err("LEYES_MX_DATOS está definido: se usan esos datos y no se descarga nada."); return 0; }
-  const ref = datos.urlManifest();
   const m = await datos.leerManifest(ref);
   const actual = versionActual();
   if (actual && !op.forzar && datos.compararVersiones(m.version, actual) <= 0) {
@@ -120,8 +120,10 @@ async function cmdEstado() {
   const v = versionActual();
   out(`Datos instalados: ${process.env.LEYES_MX_DATOS ? `(LEYES_MX_DATOS) ${process.env.LEYES_MX_DATOS}` : v ? `${v} (${path.join(carpetaDatos(), v)})` : "ninguno. Ejecuta: npx leyes-mx instalar"}`);
   if (versionAnterior()) out(`Versión anterior conservada: ${versionAnterior()} (revertir: npx leyes-mx revertir)`);
+  const { ref, origen } = datos.manifestEfectivo();
+  out(`Manifest: ${ref} (${origen})`);
   let ult = null;
-  try { ult = await datos.leerManifest(datos.urlManifest(), { timeoutMs: 8000 }); }
+  try { ult = await datos.leerManifest(ref, { timeoutMs: 8000 }); }
   catch (e) { out(`Última publicada: no se pudo consultar (${e.message}). Se sigue usando lo instalado, sin conexión.`); }
   if (ult) {
     const cmp = v ? datos.compararVersiones(ult.version, v) : 1;
@@ -178,15 +180,21 @@ async function cmdInstalar(op) {
   const { lista, auto } = elegirClientes(op);
   out(dry ? "Simulación (--dry-run): no se escribe ni se descarga nada.\n" : "");
 
+  const previa = leerConfig();
+  const config = { ...previa, paquete: uno(op, "paquete") ?? clientes.paqueteEnEjecucion() };
+  const manifest = uno(op, "manifest");
+  if (manifest !== undefined) config.manifest = manifest;
+  const { ref } = datos.manifestEfectivo(config);
+
   // 1. datos
   if (process.env.LEYES_MX_DATOS) out(`Datos: se usará LEYES_MX_DATOS=${process.env.LEYES_MX_DATOS}`);
   else if (op["sin-datos"]) out("Datos: omitidos (--sin-datos). Descárgalos luego con: npx leyes-mx actualizar");
   else if (dry) {
-    try { const m = await datos.leerManifest(datos.urlManifest(), { timeoutMs: 8000 }); out(`Datos: ${versionActual() ? `instalados ${versionActual()}; última publicada ${m.version}` : `se descargarían ${m.version} (${(m.tarball.bytes / 1048576).toFixed(1)} MB) a ${carpetaDatos()}`}`); }
+    try { const m = await datos.leerManifest(ref, { timeoutMs: 8000 }); out(`Datos: ${versionActual() ? `instalados ${versionActual()}; última publicada ${m.version}` : `se descargarían ${m.version} (${(m.tarball.bytes / 1048576).toFixed(1)} MB) a ${carpetaDatos()}`}`); }
     catch (e) { out(`Datos: no se pudo consultar el manifest (${e.message}); se descargarían a ${carpetaDatos()}`); }
   } else {
     if (versionActual()) out(`Datos: ya instalados (${versionActual()}). Para revisar novedades: npx leyes-mx actualizar`);
-    else { await actualizarDatos({}); }
+    else { await actualizarDatos({}, ref); }
   }
 
   // 2. año por defecto
@@ -194,19 +202,20 @@ async function cmdInstalar(op) {
     if (!dry) {
       const a = Almacen.abrir();
       if (!a.anios().includes(anio)) throw new Error(`No hay datos del año ${anio}. Disponibles: ${a.anios().join(", ") || "ninguno"}.`);
-      fs.mkdirSync(carpetaBase(), { recursive: true });
-      fs.writeFileSync(archivoConfig(), JSON.stringify({ ...(JSON.parse(fs.existsSync(archivoConfig()) ? fs.readFileSync(archivoConfig(), "utf8") : "{}")), anio }, null, 2) + "\n");
+      config.anio = anio;
     }
     out(`Año por defecto: ${anio}`);
   }
 
+  if (!dry) guardarConfig(config);
+
   // 3. clientes
   if (!lista.length) {
     out("No encontré Claude Desktop, Claude Code, Codex ni Cursor en este equipo. Si usas Claude Desktop, ábrelo una vez y vuelve a correr este comando; o elige uno con --cliente (claude-desktop, claude-code, codex, cursor, todos). Para cualquier otro cliente MCP, usa este bloque:\n");
-    out(clientes.bloqueJsonGenerico());
+    out(clientes.bloqueJsonGenerico(config.paquete));
   } else {
     out(`\nClientes${auto ? " detectados" : ""}: ${lista.join(", ")}`);
-    const o = { dryRun: dry, rutaAbsoluta: op["ruta-absoluta"] ? true : undefined, sinBinario: !!op["sin-binario"] };
+    const o = { dryRun: dry, rutaAbsoluta: op["ruta-absoluta"] ? true : undefined, sinBinario: !!op["sin-binario"], paquete: config.paquete, paqueteAnterior: previa.paquete };
     for (const c of lista) imprimirResultado(clientes.instalarCliente(c, o));
   }
 
@@ -397,7 +406,9 @@ async function cmdDoctor() {
   out("  --     claude-desktop: la skill es opcional y se carga a mano (npx leyes-mx skill --zip); el servidor funciona sin ella");
 
   out("\nRed (solo para actualizar)");
-  try { const m = await datos.leerManifest(datos.urlManifest(), { timeoutMs: 8000 }); const v = versionActual(); ok(`manifest accesible, última publicada ${m.version}${v && datos.compararVersiones(m.version, v) > 0 ? " (hay actualización: npx leyes-mx actualizar)" : ""}`); }
+  const { ref, origen } = datos.manifestEfectivo();
+  out(`Manifest: ${ref} (${origen})`);
+  try { const m = await datos.leerManifest(ref, { timeoutMs: 8000 }); const v = versionActual(); ok(`manifest accesible, última publicada ${m.version}${v && datos.compararVersiones(m.version, v) > 0 ? " (hay actualización: npx leyes-mx actualizar)" : ""}`); }
   catch (e) { aviso(`sin acceso al manifest (${e.message}); la consulta local funciona sin conexión`); }
 
   // una línea para quien no es técnico: ¿quedó listo Claude Desktop?
