@@ -1,9 +1,9 @@
 {
   "anio": 2027,
-  "actualizado": "2026-11-13",
-  "resumen": "El DOF publicó el 2026-11-13 (edición matutina) tres decretos del Paquete Económico 2027: la Ley de Ingresos de la Federación para 2027 (nota 5803757), la reforma a la Ley del Impuesto sobre la Renta con disposiciones de vigencia transitoria (nota 5803758) y la reforma a la Ley Federal de Derechos (nota 5803759). Los tres entran en vigor el 2027-01-01 (LIF: el artículo 25, fracción XIX, el 2027-07-01). NADA de esto es ley vigente antes del 2027-01-01: hasta esa fecha rige el texto de 2026 y leyes/ no cambia. Los decretos íntegros, tal como salieron en el DOF, están en decretos/2027/ como fuente oficial; los archivos por artículo de proyectos/2027/LISR/ son el texto de la iniciativa, no el publicado. No se encontró en las ediciones del DOF del 12 al 14 de noviembre la Ley Aduanera, la Ley de Economía Digital para Pagos Digitales y Electrónicos, la Ley General Catastral y Registral ni el Presupuesto de Egresos: no verificado (no es lo mismo que no publicado; ver el hito de verificación).",
+  "actualizado": "2026-12-05",
+  "resumen": "El DOF publicó el 2026-11-13 (edición matutina) tres decretos del Paquete Económico 2027: la Ley de Ingresos de la Federación para 2027 (nota 5803757), la reforma a la Ley del Impuesto sobre la Renta con disposiciones de vigencia transitoria (nota 5803758) y la reforma a la Ley Federal de Derechos (nota 5803759). Los tres entran en vigor el 2027-01-01 (LIF: el artículo 25, fracción XIX, el 2027-07-01). NADA de esto es ley vigente antes del 2027-01-01: hasta esa fecha rige el texto de 2026. Los decretos íntegros, tal como salieron en el DOF, están en decretos/2027/ como fuente oficial. Los textos publicados de la LISR y la LIF ya están en leyes/2027/ con vigencia general desde el 2027-01-01, y la iniciativa de la LISR quedó en el historial de Git. No se encontró en las ediciones del DOF del 12 al 14 de noviembre la Ley Aduanera, la Ley de Economía Digital para Pagos Digitales y Electrónicos, la Ley General Catastral y Registral ni el Presupuesto de Egresos: no verificado (no es lo mismo que no publicado; ver el hito de verificación).",
   "es_ley_vigente": false,
-  "estado_proyecto_lisr": "publicado_dof_no_vigente",
+  "estado_proyecto_lisr": "promovido_leyes_2027",
   "entrada_en_vigor_prevista": "2027-01-01 (transitorio de cada decreto publicado en el DOF el 2026-11-13; LIF 2027: artículo 25, fracción XIX, el 2027-07-01). No es ley vigente antes de esa fecha.",
   "hitos": [
     {
@@ -74,6 +74,14 @@
       "nivel": "no_verificado",
       "detalle": "Revisión del índice del DOF: matutina y vespertina del 12 y del 13, matutina y vespertina del 14 de noviembre de 2026, y la edición extraordinaria de esos tres días. Matutina del 13 (17 notas): solo los tres decretos del paquete, ningún otro (el resto son decretos de ocupación temporal, acuerdos, avisos, circulares y avisos de tipo de cambio). Vespertina del 13: Código Penal Federal y Ley General de Turismo, y acuerdos de estímulos fiscales a combustibles; nada del paquete. Matutina del 12: nada del paquete. Vespertina del 12 y ediciones del 14: el índice no lista notas. Extraordinarias de los tres días: el DOF redirige a su página de error (no existe la edición). NO se encontraron en esas ediciones la Ley Aduanera, la Ley de Economía Digital para Pagos Digitales y Electrónicos, la Ley General Catastral y Registral ni el Presupuesto de Egresos de la Federación 2027 (iniciativa del 2026-09-08). Eso es NO VERIFICADO, no \"no publicado\": la revisión se limita a esos días y a los títulos del índice, no hay constancia en este repositorio de que el Congreso las haya aprobado, y pueden publicarse en otra fecha.",
       "fuente": "https://dof.gob.mx/index.php?year=2026&month=11&day=13&edicion=MAT"
+    },
+    {
+      "hito": "promovido_leyes_2027",
+      "fecha": "2026-12-05",
+      "confirmado": true,
+      "nivel": "oficial",
+      "detalle": "El texto publicado de la LISR (Cámara de Diputados, Última Reforma DOF 13-11-2026) está en leyes/2027/LISR con vigente_desde 2027-01-01 y la LIF 2027 está en leyes/2027/LIF, con vigencia general a partir de esa misma fecha.",
+      "fuente": "https://dof.gob.mx/nota_detalle.php?codigo=5803758&fecha=13/11/2026"
     }
   ],
   "laboral": {
@@ -86,12 +94,11 @@
   "articulos_proyecto": {
     "LISR": {
       "estado_proyecto": "iniciativa",
-      "nota": "Los archivos por artículo en proyectos/2027/LISR/ son el texto de la INICIATIVA, no el del decreto publicado el 2026-11-13. El texto oficial publicado está en decretos/2027/lisr-reforma-2027/decreto.md. Pendiente: promover a leyes/2027 siguiendo docs/publicar-reforma.md cuando la Cámara actualice su PDF."
+      "nota": "El texto de la iniciativa se conserva en el historial de Git. El decreto publicado el 2026-11-13 está en decretos/2027/lisr-reforma-2027/decreto.md y la capa consolidada está en leyes/2027/LISR."
     }
   },
   "documentos": "proyectos/2027/documentos.json",
   "leyes_vigiladas": [
-    "LISR",
     "LIVA",
     "CFF"
   ],

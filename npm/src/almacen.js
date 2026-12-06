@@ -287,7 +287,8 @@ export class Almacen {
   /** {anio, temas:[{id, nombre, descripcion, documentos}], documentos, cobertura} o null si estos datos no traen temas. */
   temas(anio = null) {
     const anios = this.aniosTemas();
-    const a = anio ?? (anios.length ? Math.max(...anios) : null);
+    const vigente = this.anioPorDefecto() ?? new Date().getFullYear();
+    const a = anio ?? anios.filter((y) => y <= vigente).at(-1) ?? null;
     if (a === null || !anios.includes(Number(a))) return null;
     this._temas ||= {};
     if (!this._temas[a]) {
@@ -411,10 +412,11 @@ export class Almacen {
 
   /** Recorre todos los artículos: callback({fm, cuerpo, texto, ruta, proyecto}). Las leyes se recorren por su vista de cada año
    *  (lo heredado de una capa anterior aparece en cada año que lo hereda, con el año de vigencia de esa vista). */
-  *recorrer({ proyectos = false } = {}) {
-    for (const anio of this.anios()) {
-      for (const sig of this.siglasDisponibles(anio)) {
-        const v = this.vista(sig, anio);
+  *recorrer({ proyectos = false, anio = null, anioProyecto = null } = {}) {
+    const anios = anio === null ? this.anios() : [anio];
+    for (const a of anios) {
+      for (const sig of this.siglasDisponibles(a)) {
+        const v = this.vista(sig, a);
         for (const f of v.nombres()) {
           const ruta = v.archivo(f);
           const [fm, cuerpo] = parseFrontMatter(fs.readFileSync(ruta, "utf8"));
@@ -426,7 +428,7 @@ export class Almacen {
     if (proyectos && esDir(base)) {
       for (const anio of fs.readdirSync(base).sort()) {
         const da = path.join(base, anio);
-        if (!/^\d+$/.test(anio) || !esDir(da)) continue;
+        if (!/^\d+$/.test(anio) || (anioProyecto !== null && Number(anio) !== anioProyecto) || !esDir(da)) continue;
         for (const sig of fs.readdirSync(da).sort()) {
           const dl = path.join(da, sig);
           if (!esDir(dl)) continue;

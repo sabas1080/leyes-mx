@@ -38,13 +38,13 @@ export function singular(t) {
 /** Peso de un término agregado por el glosario respecto de uno escrito por quien consulta (1). */
 export const PESO_AGREGADO = 0.6;
 
-export class Indice {
-  constructor(almacen, { proyectos = false } = {}) {
+class IndiceLexico {
+  constructor(almacen, opciones) {
     this.docs = [];
     this.porClave = new Map(); // "LISR|28" (ley en mayúsculas, artículo plegado) -> [docId]; para los artículos que cita el glosario
     this.post = new Map(); // término -> Map(docId -> frecuencia)
     let total = 0;
-    for (const { fm, texto, ruta } of almacen.recorrer({ proyectos })) {
+    for (const { fm, texto, ruta } of almacen.recorrer(opciones)) {
       const cuerpo = texto.replace(/^> \*\*PROYECTO[^\n]*\n+/gm, "").replace(/^# Art[^\n]*\n+/, "").trim();
       const id = this.docs.length;
       const toks = tokens(cuerpo + " " + (fm.ley ?? "") + " " + (fm.articulo ?? ""));
@@ -175,6 +175,31 @@ export class Indice {
   }
 }
 
+export class Indice {
+  constructor(almacen, { proyectos = false } = {}) {
+    this.almacen = almacen;
+    this.proyectos = proyectos;
+    this.indices = new Map();
+  }
+
+  buscar(consulta, opciones = {}) {
+    return this.buscarConDetalle(consulta, opciones).resultados;
+  }
+
+  buscarConDetalle(consulta, opciones = {}) {
+    const anio = opciones.anio ?? opciones.anioDefecto ?? null;
+    const proyectos = this.proyectos && Boolean(opciones.incluirProyectos);
+    // Al pedir proyectos sin año se pueden consultar iniciativas futuras. Un año explícito también acota los proyectos.
+    const anioProyecto = proyectos ? opciones.anio ?? null : null;
+    const clave = JSON.stringify([anio, proyectos, anioProyecto]);
+    // Cada consulta usa las frecuencias y longitudes de su propia vista para calcular BM25.
+    if (!this.indices.has(clave)) {
+      this.indices.set(clave, new IndiceLexico(this.almacen, { anio, proyectos, anioProyecto }));
+    }
+    return this.indices.get(clave).buscarConDetalle(consulta, opciones);
+  }
+}
+
 export function fragmento(texto, q, ancho = 220, prioritarios = null) {
   const t = texto.replace(/\s+/g, " ");
   const plano = plegar(t);
@@ -198,7 +223,7 @@ export const PESO_UBICACION = 2;
  * A diferencia del de leyes indexa el encabezado (título y ubicación), donde la RMF nombra el régimen o la materia, y no
  * exige todas las palabras: pondera cada resultado por la proporción de palabras de la consulta que contiene.
  */
-export class IndiceReglas extends Indice {
+export class IndiceReglas extends IndiceLexico {
   constructor(almacen) {
     super({ raiz: almacen.raiz, *recorrer() {
       for (const { fm, texto, ruta } of almacen.recorrerReglas()) {

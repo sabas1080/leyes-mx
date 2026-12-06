@@ -1,0 +1,81 @@
+{
+  "sigla": "LISR",
+  "nombre_oficial": "Ley del Impuesto sobre la Renta",
+  "tipo": "ley",
+  "fuente_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf",
+  "ultima_reforma_dof": "2026-11-13",
+  "fecha_descarga": "2026-12-05",
+  "sha256_pdf": "dc210b58a6d6b1f326a66127f16d5e64b68e3f9ab4ea91ca3161165a0e5a1944",
+  "articulos_extraidos": 242,
+  "ultimo_articulo_numerico": 215,
+  "vigencia_anio": 2027,
+  "estatus": "vigente",
+  "decretos_con_transitorios": 10,
+  "advertencias": [
+    {
+      "articulos": [
+        "96",
+        "152"
+      ],
+      "en_archivo": true,
+      "texto": "La tabla de este artículo es la de la ley. Para 2026 se aplica la tarifa actualizada del Anexo 8 de la RMF 2026: rmf/2026/anexo-8/B-V-tarifa-mensual-2026.md (mensual) y C-II-tarifa-anual-2026.md (anual)",
+      "rutas": [
+        "rmf/2026/anexo-8/B-V-tarifa-mensual-2026.md",
+        "rmf/2026/anexo-8/C-II-tarifa-anual-2026.md"
+      ]
+    }
+  ],
+  "hereda_de": 2026,
+  "vigente_desde": "2027-01-01",
+  "articulos_modificados": [
+    "22",
+    "25",
+    "27",
+    "28",
+    "36",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "64",
+    "65",
+    "66",
+    "67",
+    "68",
+    "69",
+    "70",
+    "71",
+    "74",
+    "77",
+    "78",
+    "78-A",
+    "78-B",
+    "78-C",
+    "78-D",
+    "78-E",
+    "78-F",
+    "113-E",
+    "113-F",
+    "113-H",
+    "147",
+    "153",
+    "206",
+    "209",
+    "214"
+  ],
+  "articulos_nuevos": [
+    "78-A",
+    "78-B",
+    "78-C",
+    "78-D",
+    "78-E",
+    "78-F"
+  ],
+  "fuente": {
+    "decreto": "DOF 2026-11-13",
+    "nota": "Decreto por el que se reforman, adicionan y derogan diversas disposiciones de la Ley del Impuesto sobre la Renta y se expiden disposiciones de vigencia transitoria",
+    "fecha_dof": "2026-11-13"
+  }
+}
