@@ -62,3 +62,9 @@ Un decreto nuevo: `scripts/revisar_reformas.py` compara las fechas del renglón 
 ## Anexo 8 de la RMF
 
 Las tarifas actualizadas de ISR (Anexo 8 de la RMF 2026) se extraen aparte con `scripts/extraer_anexo8.py` a `rmf/<año>/anexo-8/`. Ver [anexo-8.md](anexo-8.md).
+
+## Vigilancia diaria de publicaciones
+
+`scripts/revisar_dof.py --fecha DD-MM-AAAA` consulta las tres ediciones SIDOF y busca publicaciones de Presidencia o SHCP cuyo título coincida con una ley o reglamento de `fuentes.json`, o mencione la RMF, sus anexos o la LIF. Devuelve 0 sin coincidencias, 1 con coincidencias y 2 si falla la consulta. `--desde N` incluye esa fecha y los días anteriores.
+
+`scripts/revisar_sat.py` compara las ligas PDF del minisitio anual de la RMF con `rmf/<año>/_minisitio.json`. Reporta ligas nuevas y desaparecidas. `--actualizar` guarda la lista detectada para revisar y versionar los cambios. Ambos scripts admiten salida JSON con `--json`.
