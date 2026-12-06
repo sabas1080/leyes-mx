@@ -58,7 +58,7 @@ Las tablas de los artículos 96 y 152 de la LISR son las de la ley: no son las q
 
 ## Lo que NO está en la base
 
-Las reglas de la RMF 2026 están (`obtener_regla`), pero con el texto original del DOF del 28-12-2025, sin las resoluciones de modificación de 2026: avísalo siempre. Otros anexos de la RMF (salvo el Anexo 8), jurisprudencia, criterios del SAT o del IMSS y el valor de la UMA de años distintos de 2025 y 2026 (esos dos salen con `obtener_subsidio_empleo`, citados del DOF). De eso no hay dato local: dilo. Los importes del subsidio marcados como cálculo derivado no son texto del DOF: el decreto de 2025 cita $536.22 para 15.02% y la UMA mensual publicada da otra cifra; dilo si el usuario necesita el monto exacto.
+Para citar una regla de la RMF 2026, usa `obtener_regla`. Lee el texto de origen y los fragmentos de cada resolución en orden. Cita la fecha del DOF del pasaje y señala si hubo derogación. Los fragmentos reproducen lo que publicó cada resolución y conservan los puntos suspensivos que indican texto sin cambio. Otros anexos de la RMF (salvo el Anexo 8), jurisprudencia, criterios del SAT o del IMSS y el valor de la UMA de años distintos de 2025 y 2026 (esos dos salen con `obtener_subsidio_empleo`, citados del DOF). De eso no hay dato local: dilo. Los importes del subsidio marcados como cálculo derivado no son texto del DOF: el decreto de 2025 cita $536.22 para 15.02% y la UMA mensual publicada da otra cifra; dilo si el usuario necesita el monto exacto.
 
 ## Si no encuentras algo
 

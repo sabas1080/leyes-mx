@@ -8,9 +8,19 @@ import * as versiones from "./versiones.js";
 
 export const AVISO_PROYECTO = "PROYECTO: este texto NO es ley vigente. Solo lo será si y cuando se publique en el DOF, " +
   "y a partir de la fecha que indique el decreto.";
-export const AVISO_RMF = "Este es el texto de la Resolución Miscelánea Fiscal para 2026 tal como se publicó en el DOF el 28-12-2025. " +
-  "NO tiene aplicadas las resoluciones de modificación de 2026 (DOF 09-07, 01-10 y 02-10-2026): la regla pudo haberse modificado o derogado después. " +
-  "Dilo al usuario y no la presentes como el texto vigente sin esa salvedad.";
+export function AVISO_RMF(modificaciones = []) {
+  if (!modificaciones.length) {
+    return "Esta base no tiene resoluciones de modificación cargadas. La regla pudo cambiar después de su publicación. Verifica las resoluciones del DOF antes de citarla como vigente.";
+  }
+  const cargadas = modificaciones.map((meta) => {
+    const cita = `${nombreModificacion({}, meta)} (DOF ${meta.publicacion_dof})`;
+    const tocaReglas = ["reglas_reformadas", "reglas_adicionadas", "reglas_derogadas"].some((campo) => meta[campo]?.length);
+    if (tocaReglas || !meta.otros_cambios?.length) return cita;
+    const anexos = [...new Set(meta.otros_cambios.flatMap((cambio) => cambio.match(/Anexo \d+/gi) ?? []))];
+    return anexos.length ? `${cita} — solo ${anexos.join(", ")}` : cita;
+  });
+  return `Resoluciones de modificación cargadas: ${cargadas.join("; ")}.`;
+}
 export const AVISO_GENERAL = "Texto informativo de la Cámara de Diputados; no sustituye al DOF. La fuente oficial prevalece.";
 
 export class SinDatos extends Error {}
@@ -237,6 +247,13 @@ export class Almacen {
       }
     }
     return res;
+  }
+
+  avisoRmf(anio) {
+    const modificaciones = this.resoluciones(anio)
+      .filter((r) => esModificacion(r) && String(r.meta.modifica).toUpperCase() === "RMF")
+      .map((r) => r.meta).sort(compararPublicacion);
+    return AVISO_RMF(modificaciones);
   }
 
   /** Reglas originales y adiciones completas bajo la sigla de la resolución que modifican. */

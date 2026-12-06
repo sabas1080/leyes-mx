@@ -323,7 +323,15 @@ export function buscarTodo(almacen, { leyes, reglas }, consulta, { ley = null, a
     const amp = glosario ? glosario.expandir(consulta) : null;
     if (amp?.entradas.length) ampliacion = amp;
     const anios = almacen.aniosReglas();
-    if (anios.length) encontradas = reglas().buscarReglas(consulta, { anio: anio ?? Math.max(...anios), limite: soloRmf ? limite : Math.min(limite, 5), ampliacion: amp });
+    if (anios.length) {
+      encontradas = reglas().buscarReglas(consulta, { anio: anio ?? Math.max(...anios), limite: soloRmf ? limite : Math.min(limite, 5), ampliacion: amp });
+      for (const regla of encontradas) {
+        const cambios = almacen.modificacionesDe(regla.regla, { anio: regla.anio_vigencia, sigla: regla.ley });
+        if (cambios.some((m) => m.cambio === "derogacion")) regla.estatus_vigente = "derogada";
+        const ultima = cambios.findLast((m) => m.cambio === "reforma" || (m.cambio === "adicion" && m.alcance));
+        if (ultima) regla.modificada_por = ultima.resolucion;
+      }
+    }
   }
   return { resultados: r.resultados, reglas: encontradas, ampliacion };
 }

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Almacen } from "../src/almacen.js";
 import { IndiceReglas, buscarTodo } from "../src/indice.js";
+import { lineasReglas, respuestaRegla } from "../src/respuestas.js";
 
 function arbol(t, conModificaciones = true) {
   const raiz = mkdtempSync(join(tmpdir(), "leyes-mx-rmf-mod-"));
@@ -32,12 +33,14 @@ function arbol(t, conModificaciones = true) {
       ["1.1", { cambio: "reforma", alcance: "primer párrafo" }, "Fragmento tramontana."],
     ]);
     resolucion("a-tardia", tardio, [
-      ["1.1", { cambio: "reforma", alcance: "segundo párrafo" }, "Otro fragmento."],
+      ["1.1", { cambio: "reforma", alcance: "primer párrafo, fracción II" }, "Otro fragmento. …"],
       ["1.2", { cambio: "derogacion", alcance: "" }, "Se deroga."],
       ["1.3", { cambio: "adicion", alcance: "", titulo: "Regla nueva" }, "Texto de la regla firmamento."],
       ["1.4", { cambio: "adicion", alcance: "segundo párrafo" }, "Adición parcial sintética."],
     ]);
-    resolucion("3rm", { tipo: "modificacion", modifica: "RMF", numero: 3, sigla: "3RM", publicacion_dof: "2026-10-02" }, []);
+    resolucion("3rm", { tipo: "modificacion", modifica: "RMF", numero: 3, sigla: "3RM", publicacion_dof: "2026-10-02",
+      otros_cambios: ["Se da a conocer la Primera Modificación al Anexo 7 de la RMF para 2026."],
+    }, []);
   }
   return new Almacen(raiz);
 }
@@ -95,4 +98,41 @@ test("sin RM cargadas, la ficha tiene la forma anterior", (t) => {
     texto: "Texto original.", ruta: "rmf/2026/rmf/reglas/regla-1.1.md",
   });
   assert.deepEqual(a.modificacionesDe("1.1"), []);
+});
+
+test("la respuesta presenta el original y los fragmentos fechados en orden", (t) => {
+  const a = arbol(t);
+  const respuesta = respuestaRegla(a.obtenerRegla("1.1"), 1, a.avisoRmf(2026)).texto;
+  assert.ok(respuesta.includes("MODIFICADA por la 4a RM (DOF 2026-10-30): reforma — primer párrafo, fracción II"));
+  assert.ok(respuesta.includes("## Texto publicado en la 4a RM (DOF 2026-10-30)\n\nOtro fragmento. …"));
+  assert.ok(respuesta.includes('Las resoluciones de modificación sólo publican lo que cambia ("…" = sin cambio). Este texto no está consolidado: lee el original y cada modificación en orden.'));
+  assert.ok(respuesta.indexOf("Texto original.") < respuesta.indexOf("Fragmento tramontana."));
+  assert.ok(respuesta.indexOf("Fragmento tramontana.") < respuesta.indexOf("Otro fragmento. …"));
+});
+
+test("la respuesta de una regla derogada empieza con la resolución y la fecha", (t) => {
+  const a = arbol(t);
+  const respuesta = respuestaRegla(a.obtenerRegla("1.2"), 1, a.avisoRmf(2026)).texto;
+  assert.match(respuesta.split("\n")[0], /DEROGADA por la 4a RM \(DOF 2026-10-30\)/);
+  assert.ok(respuesta.includes("Texto de la segunda regla."));
+  assert.ok(respuesta.includes("Se deroga."));
+});
+
+test("buscar muestra las etiquetas de modificación, derogación y adición", (t) => {
+  const a = arbol(t);
+  const indice = new IndiceReglas(a);
+  const reglas = buscarTodo(a, { reglas: () => indice }, "regla", { ley: "RMF" }).reglas;
+  const lineas = lineasReglas(reglas, a.avisoRmf(2026));
+  assert.match(lineas.find((l) => l.includes("RMF regla 1.1")), /\[modificada: 4a RM\]/);
+  assert.match(lineas.find((l) => l.includes("RMF regla 1.2")), /\[derogada\]/);
+  assert.match(lineas.find((l) => l.includes("RMF regla 1.3")), /\[adicionada: 4a RM\]/);
+});
+
+test("el aviso informa qué RM están cargadas e identifica la del Anexo 7", (t) => {
+  const a = arbol(t);
+  const aviso = a.avisoRmf(2026);
+  assert.ok(aviso.includes("1a RM (DOF 2026-07-09)"));
+  assert.ok(aviso.includes("3a RM (DOF 2026-10-02) — solo Anexo 7"));
+  assert.ok(aviso.includes("4a RM (DOF 2026-10-30)"));
+  assert.match(arbol(t, false).avisoRmf(2026), /Esta base no tiene resoluciones de modificación cargadas/);
 });
