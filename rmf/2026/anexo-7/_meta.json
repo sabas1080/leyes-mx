@@ -1,0 +1,18 @@
+{
+  "sigla": "A7",
+  "tipo": "anexo",
+  "anexo": 7,
+  "carpeta": "anexo-7",
+  "nombre": "Anexo 7 de la RMF para 2026. Compilación de criterios normativos fiscales",
+  "publicacion_dof": "2026-01-09",
+  "archivo": "Anexo7.pdf",
+  "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo_7_RMF2026-09012026.pdf",
+  "anio": 2026,
+  "fuente_url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo_7_RMF2026-09012026.pdf",
+  "sha256_fuente": "fb05d0a105da6536e2c8fa313b2f862b7849759513eaeaab106ddd6a119104c9",
+  "criterios": 174,
+  "vigentes": 151,
+  "derogados": 23,
+  "faltan_en_cuerpo": [],
+  "sobran_en_cuerpo": []
+}

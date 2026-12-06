@@ -1,0 +1,25 @@
+{
+  "sigla": "A7M1",
+  "tipo": "modificacion",
+  "modifica": "A7",
+  "anexo": 7,
+  "numero": 1,
+  "carpeta": "anexo-7-m1",
+  "nombre": "Primera Modificación al Anexo 7 de la RMF para 2026",
+  "publicacion_dof": "2026-10-02",
+  "archivo": "Anexo7M1.pdf",
+  "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo7_PrimeraModificacionRMF2026_DOF_02102026.pdf",
+  "anio": 2026,
+  "fuente_url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo7_PrimeraModificacionRMF2026_DOF_02102026.pdf",
+  "sha256_fuente": "9724d5984b946950789e0fd98f0696fb27864c88d367471236b38094479e6098",
+  "criterios": 1,
+  "vigentes": 1,
+  "derogados": 0,
+  "faltan_en_cuerpo": [],
+  "sobran_en_cuerpo": [],
+  "adicion": [
+    "60/ISR/N"
+  ],
+  "reforma": [],
+  "derogacion": []
+}

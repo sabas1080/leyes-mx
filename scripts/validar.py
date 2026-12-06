@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from leyes_mx import tablas as tablas_mod
 from leyes_mx import store  # noqa: E402
 from leyes_mx import anexos_validar  # noqa: E402
+from leyes_mx import criterios  # noqa: E402
 from leyes_mx import rmf_validar  # noqa: E402
 from leyes_mx import spe as spe_mod  # noqa: E402
 from leyes_mx import temas as temas_mod  # noqa: E402
@@ -291,13 +292,15 @@ def main():
                 informes.append(r)
     perr = validar_proyectos()
     aerr, aavisos = ([], []) if a.ley else anexos_validar.validar(RAIZ, a.pdf)
+    cerr = [] if a.ley else criterios.validar(RAIZ, a.anio)
     gerr, gavisos = ([], []) if a.ley else glosario_mod.validar(RAIZ)
     rerr, ravisos = ([], []) if a.ley else rmf_validar.validar(RAIZ, a.pdf)
     terr, tavisos = ([], []) if a.ley else temas_mod.validar(RAIZ, a.anio)
     serr, savisos = ([], []) if a.ley else spe_mod.validar(RAIZ)
-    total = sum(len(r["errores"]) for r in informes) + len(perr) + len(aerr) + len(gerr) + len(rerr) + len(terr) + len(serr)
+    total = sum(len(r["errores"]) for r in informes) + len(perr) + len(aerr) + len(cerr) + len(gerr) + len(rerr) + len(terr) + len(serr)
     if a.json:
         print(json.dumps({"leyes": informes, "proyectos_errores": perr, "anexos_errores": aerr, "anexos_avisos": aavisos,
+                          "criterios_errores": cerr,
                           "glosario_errores": gerr, "glosario_avisos": gavisos, "rmf_errores": rerr, "rmf_avisos": ravisos, "temas_errores": terr, "temas_avisos": tavisos, "spe_errores": serr, "spe_avisos": savisos, "errores": total}, ensure_ascii=False, indent=2))
     else:
         for r in informes:
@@ -313,6 +316,8 @@ def main():
             print("   ERROR anexos:", e)
         for w in aavisos:
             print("   aviso anexos:", w)
+        for e in cerr:
+            print("   ERROR criterios:", e)
         for e in gerr:
             print("   ERROR glosario:", e)
         for w in gavisos:

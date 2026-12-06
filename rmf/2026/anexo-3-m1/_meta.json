@@ -1,0 +1,25 @@
+{
+  "sigla": "A3M1",
+  "tipo": "modificacion",
+  "modifica": "A3",
+  "anexo": 3,
+  "numero": 1,
+  "carpeta": "anexo-3-m1",
+  "nombre": "Primera Modificación al Anexo 3 de la RMF para 2026",
+  "publicacion_dof": "2026-07-17",
+  "archivo": "Anexo3M1.pdf",
+  "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Primera-Modificacion-Anexo-3-DOF-17072026.pdf",
+  "anio": 2026,
+  "fuente_url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Primera-Modificacion-Anexo-3-DOF-17072026.pdf",
+  "sha256_fuente": "83d2c4b5eb0cf98ebc992154452d4a98a0f0a4ce98486ec88935498e4dbb3744",
+  "criterios": 1,
+  "vigentes": 1,
+  "derogados": 0,
+  "faltan_en_cuerpo": [],
+  "sobran_en_cuerpo": [],
+  "adicion": [],
+  "reforma": [
+    "43/ISR/PI"
+  ],
+  "derogacion": []
+}

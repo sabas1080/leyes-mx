@@ -320,5 +320,63 @@
       "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/4aRM_RMF2026_DOF-30102026.pdf"
     }
   ],
-  "_comentario_rmf": "Resoluciones de la RMF (una regla por archivo, ver docs/rmf.md). Solo el texto publicado en el DOF; sin versiones anticipadas ni compiladas. Las resoluciones de modificación se agregan aquí, una por una."
+  "_comentario_rmf": "Resoluciones de la RMF (una regla por archivo, ver docs/rmf.md). Solo el texto publicado en el DOF; sin versiones anticipadas ni compiladas. Las resoluciones de modificación se agregan aquí, una por una.",
+  "criterios": [
+    {
+      "sigla": "A7",
+      "tipo": "anexo",
+      "anexo": 7,
+      "carpeta": "anexo-7",
+      "nombre": "Anexo 7 de la RMF para 2026. Compilación de criterios normativos fiscales",
+      "publicacion_dof": "2026-01-09",
+      "archivo": "Anexo7.pdf",
+      "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo_7_RMF2026-09012026.pdf"
+    },
+    {
+      "sigla": "A3",
+      "tipo": "anexo",
+      "anexo": 3,
+      "carpeta": "anexo-3",
+      "nombre": "Anexo 3 de la RMF para 2026. Compilación de criterios sobre prácticas fiscales indebidas",
+      "publicacion_dof": "2026-01-09",
+      "archivo": "Anexo3.pdf",
+      "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo_3_RMF2026-09012026.pdf"
+    },
+    {
+      "sigla": "A7M1",
+      "tipo": "modificacion",
+      "modifica": "A7",
+      "anexo": 7,
+      "numero": 1,
+      "carpeta": "anexo-7-m1",
+      "nombre": "Primera Modificación al Anexo 7 de la RMF para 2026",
+      "publicacion_dof": "2026-10-02",
+      "archivo": "Anexo7M1.pdf",
+      "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo7_PrimeraModificacionRMF2026_DOF_02102026.pdf"
+    },
+    {
+      "sigla": "A7M2",
+      "tipo": "modificacion",
+      "modifica": "A7",
+      "anexo": 7,
+      "numero": 2,
+      "carpeta": "anexo-7-m2",
+      "nombre": "Segunda Modificación al Anexo 7 de la RMF para 2026",
+      "publicacion_dof": "2026-11-06",
+      "archivo": "Anexo7M2.pdf",
+      "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/SegundaModificacion_Anexo7_DOF-06112026.pdf"
+    },
+    {
+      "sigla": "A3M1",
+      "tipo": "modificacion",
+      "modifica": "A3",
+      "anexo": 3,
+      "numero": 1,
+      "carpeta": "anexo-3-m1",
+      "nombre": "Primera Modificación al Anexo 3 de la RMF para 2026",
+      "publicacion_dof": "2026-07-17",
+      "archivo": "Anexo3M1.pdf",
+      "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Primera-Modificacion-Anexo-3-DOF-17072026.pdf"
+    }
+  ]
 }

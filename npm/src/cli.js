@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Almacen, SinDatos, AVISO_GENERAL } from "./almacen.js";
 import { Indice, IndiceReglas, buscarTodo } from "./indice.js";
 import { Glosario } from "./glosario.js";
-import { citaArticulo, lineasAmpliacion, lineasReglas, noEncontrado, respuestaSubsidio, respuestaTarifa, respuestaTarifas } from "./respuestas.js";
+import { citaArticulo, lineasAmpliacion, lineasCriterios, lineasReglas, noEncontrado, respuestaCriterio, respuestaSubsidio, respuestaTarifa, respuestaTarifas } from "./respuestas.js";
 import { VERSION } from "./version.js";
 import * as clientes from "./clientes.js";
 import * as datos from "./datos.js";
@@ -36,6 +36,7 @@ Servidor
 
 Consulta directa (sin MCP)
   obtener LEY ARTICULO [--anio N] [--incluir-proyectos] [--json]
+  criterio CLAVE [--anio N] [--derogado] [--json]   Criterios del SAT de los Anexos 3 y 7 de la RMF
   tarifa [ID|APARTADO] [--anio N] [--json]   Tarifas de ISR del Anexo 8 de la RMF (sin argumento: las lista)
   subsidio [DOCUMENTO] [--anio N] [--json]   Subsidio para el empleo (decreto del DOF y UMA); DOCUMENTO: vigente-2026, modificacion-2025-12-31...
   buscar "texto" [--ley LEY|RMF] [--anio N] [--incluir-proyectos] [--limite N] [--sin-glosario] [--json]
@@ -49,7 +50,7 @@ ${AVISO_GENERAL}
 
 // ------------------------------------------------------------------ argumentos
 
-const BOOLEANAS = new Set(["dry-run", "json", "incluir-proyectos", "instrucciones", "si", "sin-glosario", "sin-skill", "zip", "ruta-absoluta", "sin-binario", "sin-datos", "forzar", "borrar-datos", "ayuda", "version"]);
+const BOOLEANAS = new Set(["dry-run", "json", "derogado", "incluir-proyectos", "instrucciones", "si", "sin-glosario", "sin-skill", "zip", "ruta-absoluta", "sin-binario", "sin-datos", "forzar", "borrar-datos", "ayuda", "version"]);
 
 export function parsear(argv) {
   const pos = [], op = {};
@@ -366,7 +367,7 @@ async function cmdDoctor() {
   out("\nServidor MCP");
   let servidorOk = false;
   if (d) {
-    try { const r = await autoprueba(); servidorOk = r.tools.length === 9 && r.ok; servidorOk ? ok(`initialize y tools/list correctos: ${r.tools.join(", ")}`) : fallo(`herramientas inesperadas: ${r.tools.join(", ")}`); }
+    try { const r = await autoprueba(); servidorOk = r.tools.length === 10 && r.ok; servidorOk ? ok(`initialize y tools/list correctos: ${r.tools.join(", ")}`) : fallo(`herramientas inesperadas: ${r.tools.join(", ")}`); }
     catch (e) { fallo(`el servidor no responde: ${e.message}`); }
   } else aviso("omitido (no hay datos)");
 
@@ -444,18 +445,28 @@ async function cmdBuscar({ pos, op }) {
   const a = Almacen.abrir();
   const proy = !!op["incluir-proyectos"];
   const ley = uno(op, "ley") ?? null;
-  const { resultados: r, reglas, ampliacion } = buscarTodo(a, { leyes: () => new Indice(a, { proyectos: proy }), reglas: () => new IndiceReglas(a) }, consulta, { ley,
+  const { resultados: r, reglas, criterios, ampliacion } = buscarTodo(a, { leyes: () => new Indice(a, { proyectos: proy }), reglas: () => new IndiceReglas(a) }, consulta, { ley,
     anio: entero(op, "anio") ?? null, incluirProyectos: proy, limite: entero(op, "limite") ?? 10, glosario: op["sin-glosario"] ? null : a.glosario() });
   const amp = lineasAmpliacion(ampliacion);
-  if (op.json) { if (amp.length) err(amp.join("\n")); const todo = [...r, ...reglas]; out(JSON.stringify(todo, null, 2)); return todo.length ? 0 : 1; }
+  if (op.json) { if (amp.length) err(amp.join("\n")); const todo = [...r, ...reglas, ...criterios]; out(JSON.stringify(todo, null, 2)); return todo.length ? 0 : 1; }
   if (amp.length) { out(amp.join("\n")); out(); }
-  if (!r.length && !reglas.length) { out(noEncontrado(`resultados para ${JSON.stringify(consulta)}`)); return 1; }
+  if (!r.length && !reglas.length && !criterios.length) { out(noEncontrado(`resultados para ${JSON.stringify(consulta)}`)); return 1; }
   for (const x of r) {
     const marca = (x.estatus !== "vigente" && x.estatus !== "derogado" ? "  [PROYECTO, NO ES LEY VIGENTE]" : x.estatus === "derogado" ? "  [derogado]" : "") + (x.relacionado_por_glosario ? "  [glosario]" : "");
     out(`${x.ley} art. ${x.articulo} | vigencia ${x.anio_vigencia} | última reforma DOF ${x.ultima_reforma_dof}${marca}`);
     out(`   ${x.fragmento}`);
   }
   if (reglas.length) out((r.length ? "\n" : "") + lineasReglas(reglas, a.avisoRmf(reglas[0].anio_vigencia)).join("\n"));
+  if (criterios.length) out((r.length || reglas.length ? "\n" : "") + lineasCriterios(criterios).join("\n"));
+  return 0;
+}
+
+function cmdCriterio({ pos, op }) {
+  if (pos.length < 2) throw new Error("uso: leyes-mx criterio CLAVE [--anio N] [--derogado]");
+  const clave = pos.slice(1).join(" ");
+  const f = Almacen.abrir().obtenerCriterio(clave, { anio: entero(op, "anio") ?? null, derogado: !!op.derogado });
+  if (!f) { err(noEncontrado(`el criterio ${JSON.stringify(clave)} del SAT`) + "\n"); return 1; }
+  out(op.json ? JSON.stringify(f, null, 2) : respuestaCriterio(f));
   return 0;
 }
 
@@ -510,6 +521,7 @@ export async function main(argv) {
       case "doctor": return await cmdDoctor();
       case "skill": return cmdSkill({ op });
       case "obtener": return await cmdObtener({ pos, op });
+      case "criterio": return cmdCriterio({ pos, op });
       case "tarifa": return cmdTarifa({ pos, op });
       case "subsidio": return cmdSubsidio({ pos, op });
       case "buscar": return await cmdBuscar({ pos, op });

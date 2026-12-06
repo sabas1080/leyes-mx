@@ -1,0 +1,18 @@
+{
+  "sigla": "A3",
+  "tipo": "anexo",
+  "anexo": 3,
+  "carpeta": "anexo-3",
+  "nombre": "Anexo 3 de la RMF para 2026. Compilación de criterios sobre prácticas fiscales indebidas",
+  "publicacion_dof": "2026-01-09",
+  "archivo": "Anexo3.pdf",
+  "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo_3_RMF2026-09012026.pdf",
+  "anio": 2026,
+  "fuente_url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo_3_RMF2026-09012026.pdf",
+  "sha256_fuente": "ba7119f26e28b7e542efd65eb206da44cca27694f78253765b15bcc3df0cff5b",
+  "criterios": 81,
+  "vigentes": 74,
+  "derogados": 7,
+  "faltan_en_cuerpo": [],
+  "sobran_en_cuerpo": []
+}

@@ -106,13 +106,50 @@ export function lineasReglas(reglas, avisoRmf = AVISO_RMF()) {
   return l;
 }
 
-export function respuestaBusqueda(consulta, res, { incluirProyectos, anio, ampliacion = null, reglas = [], avisoRmf } = {}) {
+const AVISO_CRITERIOS = "Los criterios son la interpretación del SAT; no son ley ni jurisprudencia.";
+
+function citaCriterio(f) {
+  return `RMF ${f.anio_vigencia}, Anexo ${f.anexo}, criterio ${f.clave} (DOF ${f.publicacion_dof})`;
+}
+
+export function respuestaCriterio(f) {
+  const l = [`${f.estatus_vigente === "derogado" ? "DEROGADO · " : ""}${f.clave} — ${f.titulo}`,
+    `Cita: ${citaCriterio(f)}`];
+  if (f.fuente_url) l.push(`Fuente: ${f.fuente_url}`);
+  const homonimo = f.homonimo_derogado;
+  if (homonimo) l.push(`También existe un criterio DEROGADO con la clave ${f.clave}: ${JSON.stringify(homonimo.titulo)}. Pídelo con derogado: true.`);
+  if (f.origen.startsWith("adicionado")) l.push(`Origen: ${f.origen}.`);
+  for (const m of f.modificaciones) {
+    l.push(`MODIFICADO por la ${m.resolucion} (DOF ${m.publicacion_dof}): ${m.cambio}`);
+  }
+  if (!f.modificaciones.some((m) => m.ruta === f.ruta)) l.push("", "## Texto del Anexo", "", f.texto);
+  for (const m of f.modificaciones) {
+    l.push("", `## Texto publicado en la ${m.resolucion} (DOF ${m.publicacion_dof})`);
+    if (m.fuente_url) l.push(`Fuente: ${m.fuente_url}`);
+    l.push("", m.texto);
+  }
+  l.push("", AVISO_CRITERIOS);
+  return l.join("\n");
+}
+
+export function lineasCriterios(criterios) {
+  if (!criterios.length) return [];
+  const l = ["Criterios del SAT (para citar, usa obtener_criterio):"];
+  for (const f of criterios) {
+    const marcas = [f.estatus_vigente === "derogado" ? " [derogado]" : "",
+      f.adicionado_por ? ` [adicionado: ${f.adicionado_por}]` : ""].join("");
+    l.push(`- ${citaCriterio(f)} — ${f.titulo}${marcas}`, `  ${f.fragmento}`);
+  }
+  return l;
+}
+
+export function respuestaBusqueda(consulta, res, { incluirProyectos, anio, ampliacion = null, reglas = [], criterios = [], avisoRmf } = {}) {
   const amp = lineasAmpliacion(ampliacion);
-  if (!res.length && !reglas.length) {
+  if (!res.length && !reglas.length && !criterios.length) {
     return noEncontrado(`resultados para ${JSON.stringify(consulta)}`, "Antes de preguntar al usuario, prueba una vez más: si es un artículo conocido usa obtener_articulo; si no, reformula con los términos de la ley " +
       "(por ejemplo \"accesorios de las contribuciones\" en lugar de \"actualizaciones\") o acota con el parámetro ley.") + (amp.length ? "\n\n" + amp.join("\n") : "");
   }
-  const l = [`${res.length} resultado(s) en leyes y ${reglas.length} regla(s) de la RMF para ${JSON.stringify(consulta)} (búsqueda por palabras clave, ordenados por relevancia)${incluirProyectos ? "; incluye proyectos" : "; solo ley vigente"}:`];
+  const l = [`${res.length} resultado(s) en leyes y ${reglas.length} regla(s) de la RMF${criterios.length ? ` y ${criterios.length} criterio(s) del SAT` : ""} para ${JSON.stringify(consulta)} (búsqueda por palabras clave, ordenados por relevancia)${incluirProyectos ? "; incluye proyectos" : "; solo ley vigente"}:`];
   if (amp.length) l.push("", ...amp);
   l.push("");
   res.forEach((r, i) => {
@@ -121,7 +158,9 @@ export function respuestaBusqueda(consulta, res, { incluirProyectos, anio, ampli
     l.push(`   ${r.fragmento}`);
   });
   if (reglas.length) l.push(...(res.length ? [""] : []), ...lineasReglas(reglas, avisoRmf));
-  l.push("", "Son fragmentos. Para citar, pide el artículo completo con obtener_articulo o la regla con obtener_regla.", AVISO_GENERAL);
+  if (criterios.length) l.push("", ...lineasCriterios(criterios));
+  if (res.length || reglas.length) l.push("", "Son fragmentos. Para citar, pide el artículo completo con obtener_articulo o la regla con obtener_regla.", AVISO_GENERAL);
+  if (criterios.length) l.push("", AVISO_CRITERIOS);
   return l.join("\n");
 }
 
