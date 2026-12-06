@@ -1,14 +1,14 @@
 # Reforma fiscal 2027: estado y proyectos
 
-> **Nada de esta carpeta es ley vigente.** Todo lo que está aquí tiene estatus "proyecto". El 2026-11-13 el DOF publicó tres decretos del Paquete Económico 2027 (LIF, LISR y Ley Federal de Derechos), pero **entran en vigor el 2027-01-01**: antes de esa fecha no son ley vigente y `leyes/` no cambia. Lo vigente está en `leyes/`.
+> **Nada de esta carpeta es ley vigente.** Todo lo que está aquí tiene estatus "proyecto". El 2026-11-13 el DOF publicó tres decretos del Paquete Económico 2027 (LIF, LISR y Ley Federal de Derechos), pero **entran en vigor el 2027-01-01**: antes de esa fecha rigen los textos de 2026. Lo vigente está en `leyes/`.
 
-Estado al **2026-11-13**. Versión legible por máquina: [`estado.json`](estado.json) (el comando `leyes-mx estado` la imprime).
+Estado al **2026-12-05**. Versión legible por máquina: [`estado.json`](estado.json) (el comando `leyes-mx estado` la imprime).
 
 ## Resumen
 
 - **Publicado en el DOF el 2026-11-13** (edición matutina), con entrada en vigor el **2027-01-01**: Ley de Ingresos de la Federación 2027 (nota 5803757; su artículo 25, fracción XIX, entra el 2027-07-01), reforma a la **LISR** con disposiciones de vigencia transitoria (nota 5803758) y reforma a la Ley Federal de Derechos (nota 5803759). Los tres decretos, íntegros y tal como salieron en el DOF, están en [`decretos/2027/`](../../decretos/2027/). **Publicado no es vigente:** hasta el 2027-01-01 rige el texto de 2026.
 - De las leyes de este repo, el paquete solo reforma la **LISR**. No hay iniciativa del Ejecutivo para CFF, LIVA ni LIEPS en la Gaceta 7121 (anexos A a N).
-- Los archivos por artículo de `LISR/` en esta carpeta son el texto de la **iniciativa**, no el decreto publicado. El texto oficial es el de `decretos/2027/lisr-reforma-2027/`. Falta promoverlo a `leyes/2027/` (ver [`docs/publicar-reforma.md`](../../docs/publicar-reforma.md)).
+- Los archivos de la iniciativa de la LISR se conservan en el historial de Git. La capa consolidada de la LISR y la LIF completa están en [`leyes/2027/`](../../leyes/2027/).
 - **No verificado:** no se encontraron en el DOF del 12 al 14 de noviembre la Ley Aduanera, la Ley de Economía Digital para Pagos Digitales y Electrónicos, la Ley General Catastral y Registral ni el Presupuesto de Egresos de la Federación. No se sabe si se publicaron en otra fecha; "no encontrado" no es "no publicado".
 
 ## Línea de tiempo
@@ -25,6 +25,7 @@ Clave: **CONFIRMADO** = documento oficial leído. **PRENSA** = solo notas de pre
 | Senado aprueba LIF 2027 y Ley Federal de Derechos sin cambios | 2026-10-27 | PRENSA | Varias notas; votos reportados 79-34 o 74-33 (una nota dice 31-oct). |
 | La Cámara acepta el cambio del Senado (art. 78-E) y turna al Ejecutivo | 2026-11-03 | CONFIRMADO | Boletín del Canal del Congreso (3-nov-2026): 349 a favor y 92 en contra (el boletín imprime "34 9", error de captura). No se encontró el acta en la Gaceta (la página del 3-nov devolvió 403): https://www.canaldelcongreso.gob.mx/noticias/10346 |
 | Publicación en el DOF de la LIF 2027, la reforma a la LISR y la reforma a la Ley Federal de Derechos (decretos promulgados el 2026-11-10) | 2026-11-13 | CONFIRMADO | DOF, edición matutina, notas 5803757, 5803758 y 5803759: https://dof.gob.mx/index.php?year=2026&month=11&day=13&edicion=MAT . Entran en vigor el 2027-01-01 (LIF: art. 25, fr. XIX, el 2027-07-01). |
+| Textos publicados de la LISR y la LIF en [`leyes/2027/`](../../leyes/2027/), con vigencia general desde el 2027-01-01. Se retiraron del árbol los archivos de la iniciativa LISR, conservados en Git. | 2026-12-05 | CONFIRMADO | DOF, notas 5803758 y 5803757. |
 | Ley Aduanera, Ley de Economía Digital para Pagos Digitales y Electrónicos, Ley General Catastral y Registral, Presupuesto de Egresos | sin fecha | NO VERIFICADO | No aparecen en el índice del DOF del 12, 13 y 14 de noviembre (matutina y vespertina; las extraordinarias no existen en esos días). Puede que se publiquen otro día. |
 
 ## Contenido de la reforma a la LISR (según la iniciativa; el texto publicado está en `decretos/2027/lisr-reforma-2027/`)
@@ -36,9 +37,6 @@ Entre otros: nuevo Capítulo X del Título II "Del Mecanismo de Control de las D
 | Ruta | Qué es |
 |---|---|
 | `../../decretos/2027/` | **Fuente oficial:** los tres decretos publicados el 2026-11-13, con `_meta.json` (nota DOF, sha256 del HTML, entrada en vigor). Publicado, no vigente. |
-| `LISR/art-*.md` | Un archivo por artículo con el texto de la **iniciativa** (PDF con texto, Anexo E). `estatus: "proyecto"`, `estado_proyecto: "iniciativa"`. Los "..." del decreto significan texto sin cambio. |
-| `LISR/transitorios.md` | Artículos Segundo y Tercero (vigencia transitoria) y transitorio único de la iniciativa. |
-| `LISR/_comparacion_minuta.md` | Índice por página de la minuta del Senado y similitud OCR frente a la iniciativa (orientativo). |
 | `documentos.json` | Lista de PDF oficiales con URL y sha256. |
 | `documentos/` | Los PDF (ignorados por git por tamaño, ~110 MB; `python3 scripts/descargar_proyectos.py` los baja y verifica). |
 | `estado.json` | Línea de tiempo legible por máquina. |
@@ -46,7 +44,7 @@ Entre otros: nuevo Capítulo X del Título II "Del Mecanismo de Control de las D
 ## Limitaciones declaradas
 
 0. **Anexos no incluidos:** el decreto de la LISR publicado trae dos tablas del artículo 27, fracción III (porcentajes de deducción de inversiones 2027 a 2030) como imagen en el DOF; no están en el Markdown (marcadas como imagen no incluida). Se leen en el DOF, nota 5803758.
-1. **El texto por artículo es el de la iniciativa, no el de la minuta final.** La Cámara y el Senado lo modificaron. Los dictámenes (13-oct) y la minuta (27-oct) son PDF **escaneados sin capa de texto**; no hay herramienta de OCR en el repo y un OCR no es fiable para texto legal, así que no se trocearon. Para cada artículo, la fuente de verdad del trámite actual es la minuta (`documentos/minuta-Senado-LISR-devuelta-gaceta-7156-I-2.pdf`, 74 páginas; el índice por página está en `LISR/_comparacion_minuta.md`).
+1. **El texto por artículo es el de la iniciativa, no el de la minuta final.** La Cámara y el Senado lo modificaron. Los dictámenes (13-oct) y la minuta (27-oct) son PDF **escaneados sin capa de texto**; no hay herramienta de OCR en el repo y un OCR no es fiable para texto legal, así que no se trocearon. Para cada artículo, la fuente de verdad del trámite actual es la minuta (`documentos/minuta-Senado-LISR-devuelta-gaceta-7156-I-2.pdf`, 74 páginas; el índice por página de la iniciativa se conserva en Git).
 2. Los artículos 36 (fracción III, párrafo cuarto), 74 (párrafo segundo) y 147 (fracción VII) aparecen en la minuta pero no en la iniciativa; no tienen archivo aquí.
 3. Los dictámenes de LIF y Ley Federal de Derechos no se trocean (la LIF es anual y la Ley Federal de Derechos queda fuera del alcance inicial). Están descargados como PDF.
 4. Los votos y fechas de la Cámara y el Senado marcados como PRENSA no están confirmados en fuente oficial.
@@ -57,4 +55,4 @@ Ya es **ley publicada**: el decreto que reforma la Ley Federal del Trabajo se pu
 
 ## Siguiente paso
 
-Los decretos ya están publicados (2026-11-13) y entran en vigor el 2027-01-01. Para promover la LISR, la LIF y la LFD a `leyes/2027/` cuando corresponda, seguir [`docs/publicar-reforma.md`](../../docs/publicar-reforma.md).
+Los textos publicados de la LISR y la LIF ya están en `leyes/2027/`. El decreto de la Ley Federal de Derechos se conserva en [`decretos/2027/`](../../decretos/2027/).
