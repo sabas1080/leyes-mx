@@ -136,6 +136,8 @@ def validar(raiz, usar_pdf=False):
     modificaciones = []
     for d, meta in carpetas:
         etiqueta = f"{d.parent.name}/{d.name}"
+        if meta.get("anexo") in (3, 7):
+            continue  # Los criterios y sus modificaciones se validan en criterios.validar.
         if meta.get("tipo") == "modificacion":
             modificaciones.append((d, meta))
             continue

@@ -23,8 +23,13 @@ class AnexosOriginales(unittest.TestCase):
             pdf = RAIZ / "fuentes" / "2026" / cfg["archivo"]
             if not pdf.is_file():
                 self.skipTest(f"Falta {cfg['archivo']}")
-            self.resumenes[sigla] = criterios.construir_anexo(pdf, 2026, cfg, self.raiz)
-        return self.resumenes[sigla], self.raiz / "rmf" / "2026" / f"anexo-{sigla[1:]}" / "criterios"
+            if cfg["tipo"] == "modificacion":
+                self.extraer(cfg["modifica"])
+                self.resumenes[sigla] = criterios.construir_modificacion_anexo(pdf, 2026, cfg, self.raiz)
+            else:
+                self.resumenes[sigla] = criterios.construir_anexo(pdf, 2026, cfg, self.raiz)
+        carpeta = next(c["carpeta"] for c in pipeline.cargar_config()["criterios"] if c["sigla"] == sigla)
+        return self.resumenes[sigla], self.raiz / "rmf" / "2026" / carpeta / "criterios"
 
     def comprobar_cruce(self, sigla):
         resumen, carpeta = self.extraer(sigla)
@@ -84,6 +89,38 @@ class AnexosOriginales(unittest.TestCase):
         print(f"Anexo 3, sufijos: {', '.join(sorted(sufijos))}")
         self.assertTrue(sufijos)
         self.assertLessEqual(sufijos, {"PI", "NV"})
+
+
+    def comprobar_cambio(self, sigla, clave, cambio, fecha):
+        _, carpeta = self.extraer(sigla)
+        archivo = f"criterio-{clave.replace('/', '-')}.md"
+        fm, texto = store.parse_front_matter((carpeta / archivo).read_text(encoding="utf-8"))
+        self.assertEqual(fm["clave"], clave)
+        self.assertEqual(fm["cambio"], cambio)
+        self.assertEqual(fm["publicacion_dof"], fecha)
+        self.assertNotIn("DIARIO OFICIAL", texto)
+        return texto
+
+    def test_a7m1_60isr_adicion(self):
+        self.comprobar_cambio("A7M1", "60/ISR/N", "adicion", "2026-10-02")
+
+    def test_a7m2_29cff(self):
+        self.comprobar_cambio("A7M2", "29/CFF/N", "adicion", "2026-11-06")
+        self.comprobar_cambio("A7M2", "59/ISR/IVA/N", "reforma", "2026-11-06")
+
+    def test_a3m1_43isrpi(self):
+        texto = self.comprobar_cambio("A3M1", "43/ISR/PI", "reforma", "2026-07-17")
+        self.assertIn("NOM-035-STPS-2018", texto)
+        self.assertIn("relación laboral …”", texto)
+
+    def test_modificaciones_cruce(self):
+        for sigla, total in (("A7M1", 1), ("A7M2", 2), ("A3M1", 1)):
+            with self.subTest(sigla=sigla):
+                resumen, carpeta = self.extraer(sigla)
+                self.assertEqual(resumen["faltan_en_cuerpo"], [])
+                self.assertEqual(resumen["sobran_en_cuerpo"], [])
+                self.assertEqual(resumen["criterios"], total)
+                self.assertEqual(len(list(carpeta.rglob("criterio-*.md"))), total)
 
 
 if __name__ == "__main__":

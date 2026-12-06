@@ -25,7 +25,9 @@ def main():
         pdf = pipeline.RAIZ / "fuentes" / str(anio) / entrada["archivo"]
         if not pdf.is_file() and not args.sin_descargar:
             pipeline.descargar(entrada["url"], pdf)
-        resultado = criterios.construir_anexo(pdf, anio, entrada)
+        construir = (criterios.construir_modificacion_anexo if entrada["tipo"] == "modificacion"
+                     else criterios.construir_anexo)
+        resultado = construir(pdf, anio, entrada)
         print(f"{sigla}: {resultado}")
         if resultado["faltan_en_cuerpo"] or resultado["sobran_en_cuerpo"]:
             sys.exit(f"{sigla}: el Contenido y el cuerpo no coinciden")

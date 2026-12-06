@@ -1,0 +1,27 @@
+{
+  "sigla": "A7M2",
+  "tipo": "modificacion",
+  "modifica": "A7",
+  "anexo": 7,
+  "numero": 2,
+  "carpeta": "anexo-7-m2",
+  "nombre": "Segunda Modificación al Anexo 7 de la RMF para 2026",
+  "publicacion_dof": "2026-11-06",
+  "archivo": "Anexo7M2.pdf",
+  "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/SegundaModificacion_Anexo7_DOF-06112026.pdf",
+  "anio": 2026,
+  "fuente_url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/SegundaModificacion_Anexo7_DOF-06112026.pdf",
+  "sha256_fuente": "4b3b8411d453368f8325f808e138c49bfe9ec1dee8c2d43489a424bc0976cdad",
+  "criterios": 2,
+  "vigentes": 2,
+  "derogados": 0,
+  "faltan_en_cuerpo": [],
+  "sobran_en_cuerpo": [],
+  "adicion": [
+    "29/CFF/N"
+  ],
+  "reforma": [
+    "59/ISR/IVA/N"
+  ],
+  "derogacion": []
+}
