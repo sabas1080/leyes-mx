@@ -60,7 +60,9 @@ Siempre idempotente (si ya está igual, "sin cambios", sin respaldos nuevos), co
 
 **Skill**: además del registro, `instalar` copia la skill `leyes-mx` donde el cliente la lee (Claude Code `~/.claude/skills/`, Codex `~/.agents/skills/`), con la misma disciplina: marca propia, respaldo (en `~/.leyes-mx/respaldos/`, fuera de la carpeta de skills), idempotencia y `--dry-run`. Claude Desktop no tiene carpeta documentada: `npx leyes-mx skill --zip`. Ver [skill.md](skill.md).
 
-`--instrucciones` agrega un bloque (entre `<!-- leyes-mx:inicio -->` y `<!-- leyes-mx:fin -->`) a `~/.claude/CLAUDE.md` y `~/.codex/AGENTS.md`, solo con esa bandera y con confirmación (`--si` para no preguntar). `desinstalar` lo quita.
+Con `--instrucciones` y confirmación (`--si`), el instalador agrega un bloque delimitado al archivo global del cliente seleccionado. Usa `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md`, `~/.grok/AGENTS.md` o `~/.gemini/AGENTS.md`. `desinstalar` quita el bloque.
+
+Para ejecutar Antigravity sin interfaz, agrega `mcp(leyes-mx/*)` a `permissions.allow` en `antigravity-cli/settings.json`. Si usas Agydra, replica la configuración con `agydra share-config`.
 
 ### PATH de npx en las apps de escritorio
 

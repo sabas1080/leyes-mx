@@ -116,6 +116,17 @@ async function actualizarDatos(op, ref = datos.urlManifest()) {
 const TXT_SKILL = { ausente: "no instalada (npx leyes-mx instalar)", "al-dia": "al día", desactualizada: "desactualizada (npx leyes-mx actualizar)",
   modificada: "modificada a mano (npx leyes-mx actualizar la restaura, con respaldo)", ajena: "hay otra carpeta con ese nombre; no se toca", "no-aplica": "no aplica" };
 
+function describirEstadoCliente(cliente, estado) {
+  const ruta = clientes.rutaConfig(cliente);
+  switch (estado) {
+    case "registrado": return `registrado en ${ruta}`;
+    case "ausente": return clientes.detectar(cliente) ? `detectado pero sin registrar (npx leyes-mx instalar --cliente ${cliente})` : "no detectado";
+    case "manual": return `hay una entrada manual en ${ruta}`;
+    case "distinto": return `en ${ruta} existe un "${clientes.NOMBRE}" que no es de este paquete`;
+    case "ilegible": return `no se pudo leer ${ruta}`;
+  }
+}
+
 async function cmdEstado() {
   const v = versionActual();
   out(`Datos instalados: ${process.env.LEYES_MX_DATOS ? `(LEYES_MX_DATOS) ${process.env.LEYES_MX_DATOS}` : v ? `${v} (${path.join(carpetaDatos(), v)})` : "ninguno. Ejecuta: npx leyes-mx instalar"}`);
@@ -146,6 +157,9 @@ async function cmdEstado() {
     if (ult) for (const p of ult.leyes) if (!alm.listarLeyes().some((l) => l.sigla === p.sigla && l.anio_vigencia === p.anio_vigencia)) out(`  ${p.sigla.padEnd(6)} ${p.anio_vigencia}  (nueva en la publicada)  |  ${p.ultima_reforma_dof ?? "sin dato"}`);
   }
   out("");
+  out("Clientes MCP:");
+  for (const c of clientes.CLIENTES) out(`  ${c}: ${describirEstadoCliente(c, clientes.estadoCliente(c))}`);
+  out("");
   out("Skill leyes-mx (complemento):");
   for (const c of skill.CLIENTES_CON_CARPETA) { const e = skill.estadoSkill(c); out(`  ${c.padEnd(15)} ${TXT_SKILL[e.estado]}${e.ruta ? `  ${e.ruta}` : ""}`); }
   out("  claude-desktop  carga manual opcional: npx leyes-mx skill --zip");
@@ -156,7 +170,9 @@ async function cmdEstado() {
 
 function elegirClientes(op) {
   const pedidos = (op.cliente || []).flatMap((c) => c.split(",")).map((c) => c.trim()).filter(Boolean);
-  if (pedidos.includes("todos")) return { lista: [...clientes.CLIENTES], auto: false };
+  if (pedidos.includes("todos")) {
+    return { lista: clientes.CLIENTES.filter((c) => !clientes.CLIENTES_OPCIONALES.includes(c) || clientes.detectar(c)), auto: false };
+  }
   for (const c of pedidos) if (!clientes.CLIENTES.includes(c)) throw new Error(`cliente desconocido: ${c}. Opciones: ${clientes.CLIENTES.join(", ")}, todos`);
   if (pedidos.length) return { lista: [...new Set(pedidos)], auto: false };
   return { lista: clientes.CLIENTES.filter((c) => clientes.detectar(c)), auto: true };
@@ -170,7 +186,11 @@ function imprimirResultado(r) {
   if (r.dryRun) {
     if (r.comando) out(`    ejecutaría: ${r.comando}`);
     if (r.bloque) out(r.bloque.replace(/^/gm, "    | "));
-    else if (r.entrada) out(JSON.stringify({ mcpServers: { [clientes.NOMBRE]: r.entrada } }, null, 2).replace(/^/gm, "    | "));
+    else if (r.entrada) {
+      const servers = { [clientes.NOMBRE]: r.entrada };
+      const bloque = r.cliente === "opencode" ? { mcp: { servers } } : { mcpServers: servers };
+      out(JSON.stringify(bloque, null, 2).replace(/^/gm, "    | "));
+    }
   }
 }
 
@@ -211,18 +231,24 @@ async function cmdInstalar(op) {
 
   // 3. clientes
   if (!lista.length) {
-    out("No encontré Claude Desktop, Claude Code, Codex ni Cursor en este equipo. Si usas Claude Desktop, ábrelo una vez y vuelve a correr este comando; o elige uno con --cliente (claude-desktop, claude-code, codex, cursor, todos). Para cualquier otro cliente MCP, usa este bloque:\n");
+    out("No encontré Claude Desktop, Claude Code, Codex, Cursor, OpenCode, Grok ni Antigravity en este equipo. Elige uno con --cliente o usa este bloque para otro cliente MCP:\n");
     out(clientes.bloqueJsonGenerico(config.paquete));
   } else {
     out(`\nClientes${auto ? " detectados" : ""}: ${lista.join(", ")}`);
     const o = { dryRun: dry, rutaAbsoluta: op["ruta-absoluta"] ? true : undefined, sinBinario: !!op["sin-binario"], paquete: config.paquete, paqueteAnterior: previa.paquete };
-    for (const c of lista) imprimirResultado(clientes.instalarCliente(c, o));
+    for (const c of lista) {
+      const r = clientes.instalarCliente(c, o);
+      imprimirResultado(r);
+      if (c === "antigravity" && ["agregado", "actualizado", "sin cambios"].includes(r.estado)) {
+        out("  Si usas Agydra, replica la configuración con `agydra share-config`.");
+      }
+    }
   }
 
   // 4. instrucciones opcionales
   if (op.instrucciones) {
     const objetivos = lista.filter((c) => clientes.rutaInstrucciones(c));
-    if (!objetivos.length) out("\nInstrucciones: solo aplican a claude-code (CLAUDE.md) y codex (AGENTS.md); no hay cliente de esos seleccionado.");
+    if (!objetivos.length) out("\nInstrucciones: los clientes seleccionados no tienen un archivo global compatible.");
     for (const c of objetivos) {
       const ruta = clientes.rutaInstrucciones(c);
       out(`\nInstrucciones para el asistente en ${ruta}:\n${clientes.BLOQUE_INSTRUCCIONES.replace(/^/gm, "    | ")}`);
@@ -261,7 +287,7 @@ export const PRUEBA_SUGERIDA = "¿Qué dice el artículo 28 de la LISR?";
 function resumenParaPersonas(lista, sinDatos = false) {
   const l = ["", "----------------------------------------------------------------------", "Listo. Esto fue lo que pasó:",
     sinDatos ? "  - OJO: las leyes todavía no están descargadas (usaste --sin-datos). Descárgalas con: npx leyes-mx actualizar" : "  - Las leyes quedaron guardadas en tu equipo y verificadas; para consultarlas no se necesita internet."];
-  const nombres = { "claude-desktop": "Claude Desktop", "claude-code": "Claude Code", codex: "Codex (y la app de escritorio de ChatGPT, que según la documentación de OpenAI comparte su configuración)", cursor: "Cursor" };
+  const nombres = { "claude-desktop": "Claude Desktop", "claude-code": "Claude Code", codex: "Codex (y la app de escritorio de ChatGPT, que según la documentación de OpenAI comparte su configuración)", cursor: "Cursor", opencode: "OpenCode", grok: "Grok", antigravity: "Antigravity" };
   l.push(`  - Quedó conectado con: ${lista.map((c) => nombres[c]).join("; ")}.`);
   l.push("", "Qué hacer ahora:");
   let n = 1;
@@ -384,8 +410,7 @@ async function cmdDoctor() {
   let desktopMotivo = null;
   for (const c of clientes.CLIENTES) {
     const e = clientes.estadoCliente(c);
-    const ruta = clientes.rutaConfig(c);
-    const txt = { registrado: `registrado en ${ruta}`, ausente: clientes.detectar(c) ? `detectado pero sin registrar (npx leyes-mx instalar --cliente ${c})` : "no detectado", manual: `hay una entrada manual en ${ruta}`, distinto: `en ${ruta} existe un "${clientes.NOMBRE}" que no es de este paquete`, ilegible: `no se pudo leer ${ruta}` }[e];
+    const txt = describirEstadoCliente(c, e);
     e === "registrado" ? ok(`${c}: ${txt}`) : e === "ilegible" || e === "distinto" ? fallo(`${c}: ${txt}`) : out(`  --     ${c}: ${txt}`);
     if (e === "registrado") {
       const cmd = clientes.comandoRegistrado(c);

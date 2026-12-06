@@ -10,7 +10,8 @@ import { leerConfig } from "./rutas.js";
 export const NOMBRE = "leyes-mx";
 export const ARGS = ["-y", NOMBRE, "servir"];
 
-export const CLIENTES = ["claude-desktop", "claude-code", "codex", "cursor"];
+export const CLIENTES_OPCIONALES = ["opencode", "grok", "antigravity"];
+export const CLIENTES = ["claude-desktop", "claude-code", "codex", "cursor", ...CLIENTES_OPCIONALES];
 const GUI = new Set(["claude-desktop", "cursor"]); // apps de escritorio: heredan un PATH reducido
 
 export const MARCA_INI = "<!-- leyes-mx:inicio -->";
@@ -61,6 +62,9 @@ export function rutaConfig(cliente) {
       return process.env.CLAUDE_CONFIG_DIR ? path.join(process.env.CLAUDE_CONFIG_DIR, ".claude.json") : path.join(casa(), ".claude.json");
     case "codex": return path.join(dirCodex(), "config.toml");
     case "cursor": return path.join(casa(), ".cursor", "mcp.json");
+    case "opencode": return path.join(casa(), ".config", "opencode", "opencode.json");
+    case "grok": return path.join(casa(), ".grok", "config.toml");
+    case "antigravity": return path.join(casa(), ".gemini", "config", "mcp_config.json");
     default: throw new Error(`cliente desconocido: ${cliente}`);
   }
 }
@@ -68,6 +72,8 @@ export function rutaConfig(cliente) {
 export function rutaInstrucciones(cliente) {
   if (cliente === "claude-code") return path.join(dirClaudeCode(), "CLAUDE.md");
   if (cliente === "codex") return path.join(dirCodex(), "AGENTS.md");
+  if (cliente === "opencode" || cliente === "grok") return path.join(path.dirname(rutaConfig(cliente)), "AGENTS.md");
+  if (cliente === "antigravity") return path.join(casa(), ".gemini", "AGENTS.md");
   return null;
 }
 
@@ -138,41 +144,63 @@ export function detectar(cliente) {
     case "claude-desktop": return fs.existsSync(path.dirname(rutaConfig(cliente)));
     case "claude-code": return !!buscarEnPath("claude") || fs.existsSync(rutaConfig(cliente));
     case "codex": return !!buscarEnPath("codex") || fs.existsSync(dirCodex());
-    case "cursor": return fs.existsSync(path.dirname(rutaConfig(cliente)));
+    case "cursor":
+    case "opencode":
+    case "grok":
+    case "antigravity": return fs.existsSync(path.dirname(rutaConfig(cliente)));
     default: return false;
   }
 }
 
-// ------------------------------------------------------------------ JSON (Claude Desktop, Cursor, Claude Code por archivo)
+// ------------------------------------------------------------------ clientes con configuración JSON
 
 function estadoJson(cliente) {
   const ruta = rutaConfig(cliente);
   const data = leerJson(ruta);
-  const e = data.mcpServers?.[NOMBRE];
-  return { ruta, data, entrada: e };
+  const claves = cliente === "opencode" ? ["mcp", "servers"] : ["mcpServers"];
+  let servidores = data;
+  for (const clave of claves) {
+    if (!Object.hasOwn(servidores, clave)) servidores[clave] = {};
+    servidores = servidores[clave];
+    if (!servidores || typeof servidores !== "object" || Array.isArray(servidores)) {
+      throw new Error(`${ruta}: ${claves.join(".")} debe ser un objeto`);
+    }
+  }
+  return { ruta, data, servidores, entrada: servidores[NOMBRE] };
+}
+
+function entradaNormalizada(cliente, entrada) {
+  if (cliente === "opencode" && Array.isArray(entrada?.command)) {
+    const [command, ...args] = entrada.command;
+    return { command, args };
+  }
+  return entrada;
 }
 
 function instalarJson(cliente, opts) {
-  const { ruta, data, entrada } = estadoJson(cliente);
-  let nueva = entradaPara(cliente, opts);
-  if (cliente === "claude-code") nueva = { type: "stdio", ...nueva, env: nueva.env || {} };
-  if (entrada && !esNuestra(entrada, opts.paqueteAnterior)) return { cliente, ruta, estado: "omitido", detalle: `ya existe un servidor "${NOMBRE}" que no es de este paquete; no se toca` };
+  const { ruta, data, servidores, entrada } = estadoJson(cliente);
+  const { command, args, env } = entradaPara(cliente, opts);
+  let nueva = env ? { command, args, env } : { command, args };
+  if (cliente === "claude-code") nueva = { type: "stdio", command, args, env: env ?? {} };
+  if (cliente === "antigravity") nueva = { command, args, env: env ?? {} };
+  if (cliente === "opencode") nueva = { type: "local", command: [command, ...args], environment: env ?? {} };
+  if (entrada && !esNuestra(entradaNormalizada(cliente, entrada), opts.paqueteAnterior)) return { cliente, ruta, estado: "omitido", detalle: `ya existe un servidor "${NOMBRE}" que no es de este paquete; no se toca` };
   if (igual(entrada, nueva)) return { cliente, ruta, estado: "sin cambios", entrada: nueva };
   const res = { cliente, ruta, estado: entrada ? "actualizado" : "agregado", entrada: nueva };
   if (opts.dryRun) return { ...res, dryRun: true };
   res.respaldo = respaldar(ruta);
-  data.mcpServers = { ...(data.mcpServers || {}), [NOMBRE]: nueva };
+  servidores[NOMBRE] = nueva;
   escribir(ruta, JSON.stringify(data, null, 2) + "\n");
   return res;
 }
 
 function desinstalarJson(cliente, opts) {
-  const { ruta, data, entrada } = estadoJson(cliente);
+  const { ruta, data, servidores, entrada } = estadoJson(cliente);
   if (!entrada) return { cliente, ruta, estado: "no estaba" };
-  if (!esNuestra(entrada)) return { cliente, ruta, estado: "omitido", detalle: `el servidor "${NOMBRE}" no es de este paquete; no se toca` };
+  if (!esNuestra(entradaNormalizada(cliente, entrada))) return { cliente, ruta, estado: "omitido", detalle: `el servidor "${NOMBRE}" no es de este paquete; no se toca` };
   if (opts.dryRun) return { cliente, ruta, estado: "se quitaría", dryRun: true };
   const respaldo = respaldar(ruta);
-  delete data.mcpServers[NOMBRE];
+  delete servidores[NOMBRE];
   escribir(ruta, JSON.stringify(data, null, 2) + "\n");
   return { cliente, ruta, estado: "quitado", respaldo };
 }
@@ -215,46 +243,51 @@ function desinstalarClaudeCode(opts) {
   return { ...desinstalarJson("claude-code", opts), via: "archivo" };
 }
 
-// ------------------------------------------------------------------ Codex (TOML, bloque delimitado)
+// ------------------------------------------------------------------ clientes TOML (bloque delimitado)
 
 const tomlStr = (s) => JSON.stringify(s); // las cadenas JSON son cadenas básicas TOML válidas
 
-function bloqueToml(entrada) {
+const usaToml = (cliente) => cliente === "codex" || cliente === "grok";
+
+function bloqueToml(cliente, entrada) {
   const l = [TOML_INI, `[mcp_servers.${NOMBRE}]`, `command = ${tomlStr(entrada.command)}`,
-    `args = [${entrada.args.map(tomlStr).join(", ")}]`, "startup_timeout_sec = 60"];
-  if (entrada.env) { l.push(`[mcp_servers.${NOMBRE}.env]`); for (const [k, v] of Object.entries(entrada.env)) l.push(`${k} = ${tomlStr(v)}`); }
+    `args = [${entrada.args.map(tomlStr).join(", ")}]`, cliente === "grok" ? "enabled = true" : "startup_timeout_sec = 60"];
+  if (entrada.env || cliente === "grok") {
+    l.push(`[mcp_servers.${NOMBRE}.env]`);
+    for (const [k, v] of Object.entries(entrada.env ?? {})) l.push(`${k} = ${tomlStr(v)}`);
+  }
   l.push(TOML_FIN, "");
   return l.join("\n");
 }
 const RE_BLOQUE = new RegExp(`\\n?${TOML_INI.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s\\S]*?${TOML_FIN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\n?`);
-const RE_TABLA_MANUAL = new RegExp(`^\\s*\\[mcp_servers\\.("?)${NOMBRE}\\1(\\.[^\\]]*)?\\]`, "m");
+const RE_TABLA_MANUAL = /^\s*\[\[?\s*(["']?)mcp_servers\1\s*\.\s*(["']?)leyes-mx\2\s*[.\]]|^\s*(["']?)mcp_servers\3\s*(?:=\s*\{|\.\s*(["']?)leyes-mx\4\s*[.=])/m;
 
-function instalarCodex(opts) {
-  const ruta = rutaConfig("codex");
+function instalarToml(cliente, opts) {
+  const ruta = rutaConfig(cliente);
   const actual = fs.existsSync(ruta) ? fs.readFileSync(ruta, "utf8") : "";
   const sinNuestro = actual.replace(RE_BLOQUE, "\n");
-  if (RE_TABLA_MANUAL.test(sinNuestro)) return { cliente: "codex", ruta, estado: "omitido", detalle: `ya hay una tabla [mcp_servers.${NOMBRE}] escrita a mano; no se toca` };
-  const bloque = bloqueToml(entradaPara("codex", opts));
+  if (RE_TABLA_MANUAL.test(sinNuestro)) return { cliente, ruta, estado: "omitido", detalle: `ya hay una tabla [mcp_servers.${NOMBRE}] escrita a mano; no se toca` };
+  const bloque = bloqueToml(cliente, entradaPara(cliente, opts));
   const base = sinNuestro.replace(/\s+$/, "");
   const nuevo = (base ? base + "\n\n" : "") + bloque;
-  if (nuevo === actual) return { cliente: "codex", ruta, estado: "sin cambios", bloque };
+  if (nuevo === actual) return { cliente, ruta, estado: "sin cambios", bloque };
   const hubo = RE_BLOQUE.test(actual);
-  if (opts.dryRun) return { cliente: "codex", ruta, estado: hubo ? "actualizado" : "agregado", dryRun: true, bloque };
+  if (opts.dryRun) return { cliente, ruta, estado: hubo ? "actualizado" : "agregado", dryRun: true, bloque };
   const respaldo = respaldar(ruta);
   escribir(ruta, nuevo);
-  return { cliente: "codex", ruta, estado: hubo ? "actualizado" : "agregado", respaldo, bloque };
+  return { cliente, ruta, estado: hubo ? "actualizado" : "agregado", respaldo, bloque };
 }
 
-function desinstalarCodex(opts) {
-  const ruta = rutaConfig("codex");
-  if (!fs.existsSync(ruta)) return { cliente: "codex", ruta, estado: "no estaba" };
+function desinstalarToml(cliente, opts) {
+  const ruta = rutaConfig(cliente);
+  if (!fs.existsSync(ruta)) return { cliente, ruta, estado: "no estaba" };
   const actual = fs.readFileSync(ruta, "utf8");
-  if (!RE_BLOQUE.test(actual)) return { cliente: "codex", ruta, estado: RE_TABLA_MANUAL.test(actual) ? "omitido" : "no estaba", detalle: RE_TABLA_MANUAL.test(actual) ? "la entrada es manual; no se toca" : undefined };
-  if (opts.dryRun) return { cliente: "codex", ruta, estado: "se quitaría", dryRun: true };
+  if (!RE_BLOQUE.test(actual)) return { cliente, ruta, estado: RE_TABLA_MANUAL.test(actual) ? "omitido" : "no estaba", detalle: RE_TABLA_MANUAL.test(actual) ? "la entrada es manual; no se toca" : undefined };
+  if (opts.dryRun) return { cliente, ruta, estado: "se quitaría", dryRun: true };
   const respaldo = respaldar(ruta);
-  const nuevo = actual.replace(RE_BLOQUE, "\n").replace(/\n{3,}/g, "\n\n").replace(/^\n+/, "");
-  escribir(ruta, nuevo.trim() ? nuevo.replace(/\s*$/, "\n") : "");
-  return { cliente: "codex", ruta, estado: "quitado", respaldo };
+  const nuevo = actual.replace(RE_BLOQUE, "\n");
+  escribir(ruta, nuevo.trim() ? nuevo : "");
+  return { cliente, ruta, estado: "quitado", respaldo };
 }
 
 // ------------------------------------------------------------------ API pública
@@ -262,7 +295,7 @@ function desinstalarCodex(opts) {
 export function instalarCliente(cliente, opts = {}) {
   try {
     if (cliente === "claude-code") return instalarClaudeCode(opts);
-    if (cliente === "codex") return instalarCodex(opts);
+    if (usaToml(cliente)) return instalarToml(cliente, opts);
     return instalarJson(cliente, opts);
   } catch (e) { return { cliente, ruta: rutaConfig(cliente), estado: "error", detalle: e.message }; }
 }
@@ -270,7 +303,7 @@ export function instalarCliente(cliente, opts = {}) {
 export function desinstalarCliente(cliente, opts = {}) {
   try {
     if (cliente === "claude-code") return desinstalarClaudeCode(opts);
-    if (cliente === "codex") return desinstalarCodex(opts);
+    if (usaToml(cliente)) return desinstalarToml(cliente, opts);
     return desinstalarJson(cliente, opts);
   } catch (e) { return { cliente, ruta: rutaConfig(cliente), estado: "error", detalle: e.message }; }
 }
@@ -278,14 +311,14 @@ export function desinstalarCliente(cliente, opts = {}) {
 /** "registrado" | "distinto" | "ausente" | "ilegible" (para doctor). */
 export function estadoCliente(cliente) {
   try {
-    if (cliente === "codex") {
+    if (usaToml(cliente)) {
       const r = rutaConfig(cliente);
       const t = fs.existsSync(r) ? fs.readFileSync(r, "utf8") : "";
       return RE_BLOQUE.test(t) ? "registrado" : RE_TABLA_MANUAL.test(t) ? "manual" : "ausente";
     }
     const { entrada } = estadoJson(cliente);
     if (!entrada) return "ausente";
-    return esNuestra(entrada) ? "registrado" : "distinto";
+    return esNuestra(entradaNormalizada(cliente, entrada)) ? "registrado" : "distinto";
   } catch { return "ilegible"; }
 }
 
@@ -297,7 +330,7 @@ export function esRutaVersionada(p) {
 /** Comando que quedó registrado para leyes-mx en ese cliente (null si no hay). Para doctor. */
 export function comandoRegistrado(cliente) {
   try {
-    if (cliente === "codex") {
+    if (usaToml(cliente)) {
       const r = rutaConfig(cliente);
       const t = fs.existsSync(r) ? fs.readFileSync(r, "utf8") : "";
       const bloque = t.split(TOML_INI)[1] ?? "";
@@ -305,7 +338,8 @@ export function comandoRegistrado(cliente) {
       return m ? JSON.parse(`"${m[1]}"`) : null;
     }
     const { entrada } = estadoJson(cliente);
-    return entrada && esNuestra(entrada) ? entrada.command ?? null : null;
+    const normalizada = entradaNormalizada(cliente, entrada);
+    return esNuestra(normalizada) ? normalizada.command ?? null : null;
   } catch { return null; }
 }
 
