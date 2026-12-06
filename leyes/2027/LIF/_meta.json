@@ -1,0 +1,29 @@
+{
+  "sigla": "LIF",
+  "nombre_oficial": "Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2027",
+  "tipo": "ley",
+  "fuente_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LIF_2027.pdf",
+  "ultima_reforma_dof": "2026-11-13",
+  "fecha_descarga": "2026-12-05",
+  "sha256_pdf": "1c247831459988960cbb9ef86868c9174e1bce7532957e8156b359e214ac10db",
+  "articulos_extraidos": 34,
+  "ultimo_articulo_numerico": 34,
+  "vigencia_anio": 2027,
+  "estatus": "vigente",
+  "decretos_con_transitorios": 1,
+  "advertencias": [
+    {
+      "articulos": [
+        "25"
+      ],
+      "en_archivo": true,
+      "texto": "Ley de Ingresos de la Federación para 2027: la fracción XIX de este artículo entra en vigor el 2027-07-01 (Primero transitorio, DOF 13-11-2026); el resto del artículo, el 2027-01-01."
+    }
+  ],
+  "vigente_desde": "2027-01-01",
+  "fuente": {
+    "decreto": "DOF 2026-11-13",
+    "nota": "Decreto por el que se expide la Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2027",
+    "fecha_dof": "2026-11-13"
+  }
+}

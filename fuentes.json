@@ -135,6 +135,13 @@
       },
       "ultimo_articulo_esperado": 34,
       "anual": true,
+      "advertencias": [
+        {
+          "articulos": ["25"],
+          "en_archivo": true,
+          "texto": "Ley de Ingresos de la Federación para 2027: la fracción XIX de este artículo entra en vigor el 2027-07-01 (Primero transitorio, DOF 13-11-2026); el resto del artículo, el 2027-01-01."
+        }
+      ],
       "cruce_encabezados_ajenos": 2,
       "nota": "Ley anual: solo rige en el ejercicio fiscal 2026. La de 2027 tendrá su propia carpeta (otra sigla o año) y NO hereda de la de 2026 (una capa sin hereda_de es completa; ver docs/criterio-anios.md). cruce_encabezados_ajenos: 2 renglones de la tabla del art. 1 (\"Artículo 2o., fracción I, inciso D).\" y \"Artículo 2o.-A.\", conceptos del IEPS) que el cruce sin -layout cuenta como encabezados."
     },
