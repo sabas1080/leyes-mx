@@ -1,16 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { BIN, REPO } from "./ayuda.js";
+import { BIN, REPO, pythonJson } from "./ayuda.js";
 
 let c;
 const txt = (r) => r.content.map((x) => x.text).join("\n");
 
+function conectar(datos, cliente) {
+  const t = new StdioClientTransport({ command: process.execPath, args: [BIN, "servir"], env: { ...process.env, LEYES_MX_DATOS: datos }, stderr: "ignore" });
+  return cliente.connect(t);
+}
+
 test.before(async () => {
-  const t = new StdioClientTransport({ command: process.execPath, args: [BIN, "servir"], env: { ...process.env, LEYES_MX_DATOS: REPO }, stderr: "ignore" });
   c = new Client({ name: "prueba", version: "0" });
-  await c.connect(t);
+  await conectar(REPO, c);
 });
 test.after(async () => { await c.close(); });
 
@@ -113,16 +120,40 @@ test("las páginas de un texto extenso reconstruyen el texto completo", async ()
   assert.equal(paginar(esperado).join("\n\n"), esperado);
 });
 
-test("buscar: vigente por defecto, proyectos solo si se piden y marcados", async () => {
-  const r = await c.callTool({ name: "buscar", arguments: { consulta: "recargos deducibles", ley: "LISR" } });
+test("buscar: vigente por defecto, proyectos solo si se piden y marcados", async (t) => {
+  const datos = mkdtempSync(join(tmpdir(), "leyes-mx-proyectos-"));
+  const cliente = new Client({ name: "prueba-proyectos", version: "0" });
+  t.after(async () => {
+    try {
+      await cliente.close();
+    } finally {
+      rmSync(datos, { recursive: true, force: true });
+    }
+  });
+  pythonJson(`
+import json, sys
+from pathlib import Path
+sys.path.insert(0, ${JSON.stringify(join(REPO, "tests"))})
+from arbol_capas import arbol_base, escribir_articulo
+raiz = Path(json.load(sys.stdin))
+arbol_base(raiz)
+escribir_articulo(raiz / "proyectos" / "2027" / "XLEY", "XLEY", 2027, "99",
+                  "Ejemplo sintético sobre el régimen general.", estatus="proyecto")
+print("{}")
+`, datos);
+  await conectar(datos, cliente);
+
+  const buscar = (opciones) => cliente.callTool({
+    name: "buscar", arguments: { consulta: "régimen general", ley: "XLEY", ...opciones },
+  });
+  const r = await buscar();
   assert.match(txt(r), /solo ley vigente/);
-  assert.ok(r.structuredContent.resultados.every((x) => ["vigente", "derogado"].includes(x.estatus)));
-  const p = await c.callTool({ name: "buscar", arguments: { consulta: "78-E armadoras", incluir_proyectos: true, limite: 20 } });
-  const res = p.structuredContent.resultados;
-  assert.ok(res.some((x) => x.estatus === "proyecto"));
-  assert.match(txt(p), /PROYECTO, NO ES LEY VIGENTE/);
-  const sin = await c.callTool({ name: "buscar", arguments: { consulta: "zzzqqqxxx wwwvvvyyy" } });
-  assert.match(txt(sin), /NO VERIFICADO/);
+  const articulos = (respuesta) => respuesta.structuredContent.resultados.map(({ articulo, estatus }) => [articulo, estatus]).sort();
+  assert.deepEqual(articulos(r), [["1", "vigente"]]);
+  assert.deepEqual(articulos(await buscar({ incluir_proyectos: false })), [["1", "vigente"]]);
+  const p = await buscar({ incluir_proyectos: true });
+  assert.deepEqual(articulos(p), [["1", "vigente"], ["99", "proyecto"]]);
+  assert.match(txt(p), /XLEY art\. 99 [^\n]*\[PROYECTO, NO ES LEY VIGENTE\]/);
 });
 
 test("buscar encuentra reglas de la RMF: el caso reportado (DIOT y RESICO) con las consultas que hizo el asistente", async () => {
