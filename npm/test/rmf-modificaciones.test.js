@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Almacen } from "../src/almacen.js";
+import { Almacen, parseFrontMatter } from "../src/almacen.js";
 import { IndiceReglas, buscarTodo } from "../src/indice.js";
 import { lineasReglas, respuestaRegla } from "../src/respuestas.js";
+import { REPO } from "./ayuda.js";
 
 function arbol(t, conModificaciones = true) {
   const raiz = mkdtempSync(join(tmpdir(), "leyes-mx-rmf-mod-"));
@@ -135,4 +136,44 @@ test("el aviso informa qué RM están cargadas e identifica la del Anexo 7", (t)
   assert.ok(aviso.includes("3a RM (DOF 2026-10-02) — solo Anexo 7"));
   assert.ok(aviso.includes("4a RM (DOF 2026-10-30)"));
   assert.match(arbol(t, false).avisoRmf(2026), /Esta base no tiene resoluciones de modificación cargadas/);
+});
+
+const cuartaDisponible = existsSync(join(REPO, "rmf", "2026", "4rm"));
+const datosReales = { skip: cuartaDisponible ? false : "El corpus local no trae la cuarta RM" };
+const almacenReal = new Almacen(REPO);
+
+test("RMF real 2.1.6: original intacto y reforma fechada de la cuarta RM", datosReales, () => {
+  const ficha = almacenReal.obtenerRegla("2.1.6", { anio: 2026 });
+  const archivo = join(REPO, "rmf", "2026", "rmf", "reglas", "regla-2.1.6.md");
+  const [, cuerpo] = parseFrontMatter(readFileSync(archivo, "utf8"));
+  const original = cuerpo.trim().split("\n## Fundamento", 1)[0].replace(/^# Regla[^\n]*\n/, "").trim();
+  assert.equal(ficha.texto, original);
+
+  const cuarta = ficha.modificaciones.find((m) => m.numero === 4);
+  assert.equal(cuarta?.publicacion_dof, "2026-10-30");
+  assert.equal(cuarta.cambio, "reforma");
+  assert.equal(cuarta.alcance, "primer párrafo, fracción II");
+  const cambio = "2 y 3 de abril, así como el 2 de noviembre de 2026";
+  assert.ok(cuarta.texto.includes(cambio));
+
+  const respuesta = respuestaRegla(ficha, 1, almacenReal.avisoRmf(2026)).texto;
+  assert.ok(respuesta.includes(`## Texto original\n\n${original}`));
+  assert.ok(respuesta.includes("MODIFICADA por la 4a RM (DOF 2026-10-30): reforma — primer párrafo, fracción II"));
+  assert.ok(respuesta.includes(`## Texto publicado en la 4a RM (DOF 2026-10-30)\n\n${cuarta.texto}`));
+});
+
+test("RMF real 2.1.52: la cuarta RM incorpora la regla completa", datosReales, () => {
+  assert.ok(!existsSync(join(REPO, "rmf", "2026", "rmf", "reglas", "regla-2.1.52.md")));
+  const ficha = almacenReal.obtenerRegla("2.1.52", { anio: 2026 });
+  assert.equal(ficha?.origen, "adicionada por la 4a RM");
+  assert.equal(ficha.modificaciones[0].cambio, "adicion");
+  assert.equal(ficha.modificaciones[0].alcance, "");
+  assert.equal(ficha.texto, ficha.modificaciones[0].texto);
+});
+
+test("RMF real 2.7.1.27: la cuarta RM deroga la regla", datosReales, () => {
+  const ficha = almacenReal.obtenerRegla("2.7.1.27", { anio: 2026 });
+  assert.equal(ficha?.estatus_vigente, "derogada");
+  assert.equal(ficha.derogada_desde, "2026-10-30");
+  assert.match(respuestaRegla(ficha, 1, almacenReal.avisoRmf(2026)).texto, /^DEROGADA por la 4a RM \(DOF 2026-10-30\)/);
 });
