@@ -104,7 +104,10 @@ def documentos(raiz, anio):
             d = meta.parent
             if not (d / "reglas").is_dir():
                 continue
-            sigla = json.loads(meta.read_text(encoding="utf-8"))["sigla"]
+            datos = json.loads(meta.read_text(encoding="utf-8"))
+            if datos.get("tipo") == "modificacion":
+                continue
+            sigla = datos["sigla"]
             for f in sorted((d / "reglas").glob("regla-*.md")):
                 fm, cuerpo = store.parse_front_matter(f.read_text(encoding="utf-8"))
                 if fm.get("estatus") == "derogado":
@@ -166,7 +169,7 @@ def fuentes(raiz, anio):
         res[sigla] = versiones.capa(raiz, sigla, anio).meta.get("sha256_pdf")
     for m in sorted((raiz / "rmf" / str(anio)).glob("*/_meta.json")):
         meta = json.loads(m.read_text(encoding="utf-8"))
-        if "reglas_extraidas" in meta:
+        if meta.get("tipo") != "modificacion" and "reglas_extraidas" in meta:
             res[meta["sigla"]] = meta.get("sha256_pdf")
     return res
 

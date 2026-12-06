@@ -1,11 +1,13 @@
 """Pruebas del resolutivo de las modificaciones de la RMF 2026 publicadas en el DOF."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
-from leyes_mx.rmf_modificacion import parsear_primero  # noqa: E402
+from leyes_mx import pipeline  # noqa: E402
+from leyes_mx.rmf_modificacion import construir_modificacion, parsear_primero  # noqa: E402
 
 # Extractos de los PDF oficiales registrados en fuentes.json (pdftotext -layout).
 TEXTO_1 = """PRIMERO. Se reforma el Glosario, fracción II, numeral 58, así como las reglas 2.1.6., primer párrafo;
@@ -87,6 +89,35 @@ class ResolutivosRMF(unittest.TestCase):
             self.assertEqual(cambios[accion], [])
         self.assertTrue(any("Anexo 7" in cambio for cambio in cambios["otros"]))
         self.assertEqual(cambios["otros"], [TEXTO_3.split(maxsplit=1)[1]])
+
+
+class FragmentosRMF(unittest.TestCase):
+    @unittest.skipUnless((RAIZ / "fuentes/2026/4aRM.pdf").is_file(), "PDF de la cuarta RM no disponible")
+    def test_cruce_4a(self):
+        cfg = next(f for f in pipeline.cargar_config()["rmf"] if f["sigla"] == "4RM")
+        pdf = RAIZ / "fuentes/2026" / cfg["archivo"]
+        with tempfile.TemporaryDirectory() as destino:
+            resultado = construir_modificacion(pdf, 2026, cfg, destino_raiz=destino)
+            self.assertEqual(resultado["faltan_en_cuerpo"], [])
+            self.assertEqual(resultado["sobran_en_cuerpo"], [])
+            regla = Path(destino) / "2026/4rm/reglas/regla-2.1.6.md"
+            contenido = regla.read_text(encoding="utf-8")
+            self.assertIn("2 y 3 de abril, así como el 2 de noviembre de 2026", contenido)
+            self.assertIn("\n…\n", contenido)
+            self.assertIn("\nI. ...\n", contenido)
+            capitulo = regla.parent / "regla-11.4.1.md"
+            self.assertNotIn("Capítulo 11.4.", capitulo.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless((RAIZ / "fuentes/2026/2aRM.pdf").is_file(), "PDF de la segunda RM no disponible")
+    def test_cabecera_y_palabra_partida(self):
+        cfg = next(f for f in pipeline.cargar_config()["rmf"] if f["sigla"] == "2RM")
+        pdf = RAIZ / "fuentes/2026" / cfg["archivo"]
+        with tempfile.TemporaryDirectory() as destino:
+            construir_modificacion(pdf, 2026, cfg, destino_raiz=destino)
+            regla = Path(destino) / "2026/2rm/reglas/regla-11.7.3.md"
+            contenido = regla.read_text(encoding="utf-8")
+            self.assertNotIn("DIARIO OFICIAL", contenido)
+            self.assertIn("modificado mediante Acuerdo", contenido)
 
 
 if __name__ == "__main__":

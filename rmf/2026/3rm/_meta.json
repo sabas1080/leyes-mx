@@ -1,0 +1,17 @@
+{
+  "sigla": "3RM",
+  "tipo": "modificacion",
+  "nombre_oficial": "Tercera Resolución de Modificaciones a la Resolución Miscelánea Fiscal para 2026",
+  "modifica": "RMF",
+  "numero": 3,
+  "publicacion_dof": "2026-10-02",
+  "fuente_url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/3aRM_RMF2026_DOF_02102026.pdf",
+  "archivo": "3aRM.pdf",
+  "sha256_pdf": "ad76e833fa529562767539bcf682a4d88d0f22d193ec11100b87826d130ff77b",
+  "reglas_reformadas": [],
+  "reglas_adicionadas": [],
+  "reglas_derogadas": [],
+  "otros_cambios": [
+    "Se da a conocer la Primera Modificación al Anexo 7 de la RMF para 2026."
+  ]
+}

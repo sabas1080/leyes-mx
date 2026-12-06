@@ -1,0 +1,20 @@
+{
+  "sigla": "2RM",
+  "tipo": "modificacion",
+  "nombre_oficial": "Segunda Resolución de Modificaciones a la Resolución Miscelánea Fiscal para 2026",
+  "modifica": "RMF",
+  "numero": 2,
+  "publicacion_dof": "2026-10-01",
+  "fuente_url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/2aRM_RMF2026_01102026.pdf",
+  "archivo": "2aRM.pdf",
+  "sha256_pdf": "e46db09fcbc46d87259b28a8683fe5a611bde9854a16d271bf35a5217cd9ed5b",
+  "reglas_reformadas": [
+    "9.4.4"
+  ],
+  "reglas_adicionadas": [
+    "9.4.4",
+    "11.7.3"
+  ],
+  "reglas_derogadas": [],
+  "otros_cambios": []
+}
