@@ -24,6 +24,7 @@ npx leyes-mx doctor         # verificar que quedó bien (y si Claude Desktop que
 npx leyes-mx obtener LISR 28
 npx leyes-mx buscar "fundamento para no deducir actualizaciones"
 npx leyes-mx tarifa B-V     # tarifa mensual de ISR del Anexo 8
+npx leyes-mx criterio 2/ISR/N   # criterio del SAT del Anexo 7
 npx leyes-mx skill --zip    # skill para cargar a mano en Claude Desktop (opcional)
 npx leyes-mx desinstalar
 ```
@@ -147,6 +148,10 @@ El contrato de las funciones está en [docs/arquitectura.md](docs/arquitectura.m
 
 El MCP devuelve con `obtener_regla` el texto de origen y los fragmentos publicados en cada resolución de modificación, con fecha del DOF. La base incluye las cuatro resoluciones publicadas en julio y octubre de 2026. La tercera solo da a conocer la Primera Modificación al Anexo 7. Los textos se conservan por publicación, sin consolidar.
 
+## Criterios del SAT de la RMF 2026
+
+Los Anexos 3 y 7 contienen criterios sobre prácticas fiscales indebidas y criterios normativos, respectivamente. Consulta una clave con `obtener_criterio` o `npx leyes-mx criterio 2/ISR/N`. La respuesta incluye el texto de origen, las modificaciones fechadas y el estatus. Para consultar el homónimo derogado de `7/CFF/N`, usa `derogado: true` en el MCP o `--derogado` en la CLI. `buscar` muestra los criterios del SAT en su propia lista cuando se consulta sin filtro de ley. [Fuentes y ejemplos de consulta](docs/criterios.md).
+
 ## Temas: lo que una materia toca en todas las leyes
 
 `temas.json` es un vocabulario controlado (hidrocarburos, CFDI, subcontratación, cuotas del IMSS, donatarias, PTU...) y `temas/2026/` el índice que resulta de aplicarlo a **todos** los artículos de `leyes/`, las reglas originales de la RMF y las reglas adicionadas completas: `temas/2026/hidrocarburos.md` lista, de lo más central a lo más tangencial, qué artículos y reglas de cualquier ley tocan ese tema. Desde el asistente: herramienta `temas`.
@@ -203,9 +208,9 @@ python3 -I tests/test_ids.py
 ## Limitaciones
 
 - Los textos son tan buenos como el PDF de la Cámara y la extracción. Las tablas que el PDF publica como TEXTO se conservan como bloque de texto; las que publica como IMAGEN (hoy solo en la LISR: tarifa mensual del art. 96, tarifa anual del art. 152 y dos tablas de un transitorio) no las ve la extracción, así que se transcriben aparte en `tablas/<año>/<LEY>/tablas.json`, se verifican con aritmética (rangos contiguos y cuota fija recalculada) y conservan la imagen original. `python3 scripts/detectar_imagenes.py` avisa si aparece otra imagen sin cubrir. Las dos tablas del transitorio (deducción de inversiones 2016 y 2017) solo tienen la imagen, sin transcribir.
-- Las tarifas de los arts. 96 y 152 de `leyes/` son las de la ley. Cada año se actualizan por inflación y se publican en el Anexo 8 de la RMF (art. 152, último párrafo). El Anexo 8 de la RMF 2026 sí está en el repo (`rmf/2026/anexo-8/`, ver sección "Anexo 8 de la RMF"): para calcular retenciones o el anual 2026 se usa esa tarifa. Los demás anexos no están; las reglas de la RMF están en `rmf/2026/rmf/` (ver abajo), sin las modificaciones posteriores.
+- Las tarifas de los arts. 96 y 152 de `leyes/` son las de la ley. Cada año se actualizan por inflación y se publican en el Anexo 8 de la RMF (art. 152, último párrafo). El Anexo 8 de la RMF 2026 sí está en el repo (`rmf/2026/anexo-8/`, ver sección "Anexo 8 de la RMF"): para calcular retenciones o el anual 2026 se usa esa tarifa.
 - La Cámara puede tardar en reflejar una reforma; la fecha "última reforma" es la que imprime su PDF, no una verificación contra el DOF.
-- Los reglamentos son los que publica la Cámara en su sitio (RLISR con última reforma de 2016, RLIVA de 2014, RCFF de 2014, RACERF de 2005, RLSAR de 2024); verificar si existen versiones posteriores en el DOF. El RIPAED se consolida desde el DOF (original 2012 y reforma 2017) porque la Cámara no publica su texto compilado. El texto original de la RMF 2026 está en `rmf/2026/rmf/` y las resoluciones de modificación en `rmf/2026/1rm/` a `rmf/2026/4rm/`. El Anexo 8 está en la base.
+- Los reglamentos son los que publica la Cámara en su sitio (RLISR con última reforma de 2016, RLIVA de 2014, RCFF de 2014, RACERF de 2005, RLSAR de 2024); verificar si existen versiones posteriores en el DOF. El RIPAED se consolida desde el DOF (original 2012 y reforma 2017) porque la Cámara no publica su texto compilado. El texto original de la RMF 2026 está en `rmf/2026/rmf/` y las resoluciones de modificación en `rmf/2026/1rm/` a `rmf/2026/4rm/`.
 - El artículo 513 de la LFT (tabla de enfermedades) es un archivo de ~360 mil caracteres.
 - Búsqueda léxica (no semántica). El paquete npm la complementa con un glosario de sinónimos contables ([docs/glosario.md](docs/glosario.md)); el motor de Python (`scripts/buscar.py`) no lo usa. Para un artículo conocido usar `obtener`.
 - Los dictámenes y minutas de la reforma 2027 están escaneados; los archivos por artículo de `proyectos/2027/` reflejan la iniciativa, no el texto final del trámite. Detalle en su README.
@@ -217,8 +222,8 @@ Ver [CONTRIBUTING.md](CONTRIBUTING.md). Resumen: el texto legal siempre sale del
 ## Hoja de ruta
 
 - Más ordenamientos: Ley Federal de Derechos, Ley para Determinar el Valor de la UMA, Reglamento para la Imposición de Multas del INFONAVIT y otros (solo configuración en `fuentes.json`).
-- Resolución Miscelánea Fiscal y sus anexos.
-- Jurisprudencia y criterios.
+- Ampliar la cobertura de anexos de la Resolución Miscelánea Fiscal.
+- Jurisprudencia.
 - API HTTP o servidor MCP hospedado sobre las mismas funciones (habilitaría Claude web y ChatGPT web, que solo conectan servidores remotos; ver [docs/clientes.md](docs/clientes.md)). El servidor MCP local ya existe: ver [docs/npx.md](docs/npx.md).
 - Extensión de escritorio `.mcpb` para Claude Desktop (instalación de un clic, sin Node): viabilidad en [docs/clientes.md](docs/clientes.md).
 - Año 2027 cuando se publique la reforma.

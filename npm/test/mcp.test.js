@@ -26,7 +26,7 @@ test("initialize y tools/list", async () => {
   assert.equal(info.name, "leyes-mx");
   assert.match(c.getInstructions(), /no verificado/);
   const { tools } = await c.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ["buscar", "estado_reforma", "listar_leyes", "obtener_articulo", "obtener_regla", "obtener_subsidio_empleo", "obtener_tarifa", "obtener_transitorios", "temas"]);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["buscar", "estado_reforma", "listar_leyes", "obtener_articulo", "obtener_criterio", "obtener_regla", "obtener_subsidio_empleo", "obtener_tarifa", "obtener_transitorios", "temas"]);
   for (const t of tools) assert.equal(t.annotations.readOnlyHint, true);
 });
 

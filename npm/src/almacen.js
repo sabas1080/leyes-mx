@@ -61,6 +61,7 @@ function leerRegla(ruta) {
   return { fm, ruta, fundamento: strip(fundamento), texto: strip(contenido.replace(/^\s*# Regla[^\n]*\n/, "")) };
 }
 
+const esAnexoCriterios = (meta) => meta?.anexo === 3 || meta?.anexo === 7;
 const esModificacion = (resolucion) => resolucion.meta.tipo === "modificacion";
 const adicionCompleta = (fm) => fm.cambio === "adicion" && fm.alcance === "";
 const nombreModificacion = (fm, meta) => fm.resolucion ?? `${meta.numero}a RM`;
@@ -242,7 +243,7 @@ export class Almacen {
     for (const n of fs.readdirSync(base).sort()) {
       const dir = path.join(base, n);
       const meta = this.leerMeta(dir);
-      if (meta?.sigla && (meta.tipo === "modificacion" || esDir(path.join(dir, "reglas")))) {
+      if (meta?.sigla && !esAnexoCriterios(meta) && (meta.tipo === "modificacion" || esDir(path.join(dir, "reglas")))) {
         res.push({ sigla: meta.sigla, carpeta: n, dir, meta });
       }
     }
@@ -361,6 +362,87 @@ export class Almacen {
       origen: adicion ? `adicionada por la ${adicion.cambio.resolucion}` : ficha.ley,
       ...(derogacion ? { derogada_desde: derogacion.publicacion_dof } : {}),
     };
+  }
+
+  // ---- Criterios del SAT: originales y modificaciones publicadas de cada anexo.
+  normalizarClave(texto) {
+    const clave = String(texto ?? "").trim().replace(/\s*\/\s*/g, "/").toUpperCase();
+    return /^\d+(?:\/[A-Z][A-Z0-9]*)+\/(?:N|PI|NV)$/.test(clave) ? clave : null;
+  }
+
+  _anexosCriterios(anio) {
+    const base = path.join(this.raiz, "rmf", String(anio));
+    if (!esDir(base)) return [];
+    return fs.readdirSync(base).sort().flatMap((carpeta) => {
+      const dir = path.join(base, carpeta);
+      const meta = this.leerMeta(dir);
+      return esAnexoCriterios(meta) && esDir(path.join(dir, "criterios")) ? [{ dir, meta }] : [];
+    }).sort((a, b) => compararPublicacion(a.meta, b.meta));
+  }
+
+  aniosCriterios() {
+    const base = path.join(this.raiz, "rmf");
+    if (!esDir(base)) return [];
+    return fs.readdirSync(base).filter((n) => /^\d+$/.test(n) && this._anexosCriterios(n).length).map(Number).sort((a, b) => a - b);
+  }
+
+  *_criterios(anio, clave = null) {
+    const fichas = new Map();
+    for (const { dir, meta } of this._anexosCriterios(anio)) {
+      for (const estatus of ["vigente", "derogado"]) {
+        const carpeta = path.join(dir, "criterios", estatus === "derogado" ? "derogados" : "");
+        if (!esDir(carpeta)) continue;
+        const nombres = clave ? [`criterio-${clave.replaceAll("/", "-")}.md`] : fs.readdirSync(carpeta).sort();
+        for (const nombre of nombres) {
+          if (!/^criterio-.*\.md$/.test(nombre)) continue;
+          const archivo = path.join(carpeta, nombre);
+          if (clave && !fs.existsSync(archivo)) continue;
+          const [fm, cuerpo] = parseFrontMatter(fs.readFileSync(archivo, "utf8"));
+          if (!this.normalizarClave(fm.clave)) continue;
+          const ruta = path.relative(this.raiz, archivo).split(path.sep).join("/");
+          const texto = cuerpo.replace(/^\n+|\n+$/g, "");
+          const datos = {
+            clave: fm.clave, titulo: fm.titulo, anexo: meta.anexo, grupo: fm.grupo, estatus, anio_vigencia: anio,
+            publicacion_dof: fm.publicacion_dof ?? meta.publicacion_dof, fuente_url: fm.fuente_url ?? meta.fuente_url,
+            pagina_pdf: fm.pagina_pdf, texto, ruta,
+          };
+          const identidad = `${meta.anexo}|${fm.clave}`;
+          if (!fichas.has(identidad)) fichas.set(identidad, {});
+          const grupo = fichas.get(identidad);
+          const modificado = meta.tipo === "modificacion";
+          const cambio = fm.cambio;
+          const seccion = cambio === "derogacion" ? "vigente" : estatus;
+          const resolucion = fm.resolucion ?? `${meta.numero}a modificación al Anexo ${meta.anexo}`;
+          if (!modificado || cambio === "adicion") {
+            grupo[seccion] = { ...datos, estatus_vigente: estatus, modificaciones: [],
+              origen: modificado ? `adicionado por la ${resolucion}` : `Anexo ${meta.anexo}` };
+          }
+          const ficha = grupo[seccion];
+          if (!modificado || !ficha) continue;
+          ficha.modificaciones.push({ resolucion, numero: fm.numero ?? meta.numero, cambio, titulo: datos.titulo,
+            publicacion_dof: datos.publicacion_dof, fuente_url: datos.fuente_url, pagina_pdf: datos.pagina_pdf, texto, ruta });
+          if (cambio === "derogacion") ficha.estatus_vigente = "derogado";
+        }
+      }
+    }
+    for (const { vigente, derogado } of fichas.values()) {
+      if (vigente) yield derogado ? { ...vigente, homonimo_derogado: { titulo: derogado.titulo } } : vigente;
+      if (derogado) yield derogado;
+    }
+  }
+
+  *recorrerCriterios() {
+    for (const anio of this.aniosCriterios()) yield* this._criterios(anio);
+  }
+
+  obtenerCriterio(clave, { anio = null, derogado = false } = {}) {
+    const id = this.normalizarClave(clave);
+    if (!id) return null;
+    const a = anio ?? this.aniosCriterios().at(-1);
+    if (a === undefined) return null;
+    const fichas = [...this._criterios(a, id)];
+    const historico = fichas.find((f) => f.estatus === "derogado");
+    return derogado ? historico ?? fichas.find((f) => f.estatus_vigente === "derogado") ?? null : fichas[0] ?? null;
   }
 
   // ---- Temas: temas.json (vocabulario) y temas/<anio>/_indice.json (derivado; ver docs/temas.md)
