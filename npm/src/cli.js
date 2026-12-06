@@ -19,18 +19,21 @@ const AYUDA = `leyes-mx ${VERSION}: leyes fiscales y laborales de México en loc
 Uso: npx leyes-mx <comando> [opciones]
 
 Instalación
-  instalar [--cliente claude-desktop|claude-code|codex|cursor|todos] [--dry-run] [--anio 2026]
-           [--manifest URL] [--paquete SPEC]
+  instalar [--cliente CLIENTE] [--dry-run] [--anio 2026] [--manifest URL] [--paquete SPEC]
            [--instrucciones] [--si] [--ruta-absoluta] [--sin-binario] [--sin-datos] [--sin-skill]
                          descarga los datos, registra el servidor MCP en tus clientes y, donde aplica, copia la skill
+           CLIENTE       ${clientes.CLIENTES.join(", ")}, todos
+                         todos incluye OpenCode, Grok y Antigravity cuando detecta su directorio de configuración
+           --manifest    guarda la URL o ruta que usará actualizar
+           --paquete     guarda la URL del .tgz o la especificación npm que ejecutarán los clientes
   actualizar [--forzar]  baja la última versión de los datos y del glosario (verifica sha256) y refresca la skill
   revertir               vuelve a la versión anterior de los datos
   desinstalar [--borrar-datos] [--dry-run]
                          quita solo lo que puso este paquete (servidor, skill, instrucciones)
   skill [--zip] [--salida CARPETA] [--dry-run]
                          estado de la skill por cliente; con --zip escribe leyes-mx-skill.zip para cargarla a mano en Claude Desktop
-  estado                 versión instalada vs la última publicada y última reforma por ley
-  doctor                 diagnóstico de la instalación
+  estado                 versiones, última reforma por ley, manifest efectivo y registro MCP
+  doctor                 diagnóstico de la instalación y del manifest efectivo
 
 Servidor
   servir                 servidor MCP por stdio (lo lanza el cliente, no hace falta correrlo a mano)
@@ -45,7 +48,7 @@ Consulta directa (sin MCP)
   reforma [--anio N]     estado de la reforma en trámite (proyecto, no es ley vigente)
 
 Variables: LEYES_MX_HOME (carpeta de datos), LEYES_MX_DATOS (usar una carpeta de datos, p. ej. este repo),
-           LEYES_MX_MANIFEST (URL o ruta de otro manifest.json).
+           LEYES_MX_MANIFEST (tiene prioridad sobre el manifest guardado y el predeterminado).
 ${AVISO_GENERAL}
 `;
 

@@ -24,7 +24,7 @@ Cada Release `datos-AAAA.MM.DD` (con sufijo `.2`, `.3` si hay más de uno el mis
 - `leyes-mx-datos.tar.gz`: `leyes/`, `proyectos/` sin PDF, `tablas/` (con imágenes), `rmf/`, `fuentes.json`, `glosario.json` e `INTEGRIDAD.json` (sha256 de cada archivo y hash del contenido). El tarball es determinista: mismo contenido, mismos bytes, mismo sha256.
 - `manifest.json`: `version`, `publicado`, `contenido_sha256`, `tarball` (nombre, sha256, bytes), `anios`, `glosario` (versión, entradas y sha256) y por ley sigla, año, última reforma DOF y número de artículos.
 
-La CLI consulta `https://github.com/soyisraelcastro/leyes-mx/releases/latest/download/manifest.json` (una URL de descarga, sin la API de GitHub y sin su límite de peticiones), compara la versión y baja el tarball que el manifest nombra, relativo a la misma URL.
+La CLI consulta el manifest indicado por `LEYES_MX_MANIFEST`, el guardado con `instalar --manifest URL` o, por omisión, el [manifest del repositorio original](https://github.com/soyisraelcastro/leyes-mx/releases/latest/download/manifest.json), en ese orden. Compara la versión y descarga el tarball que nombra el manifest, relativo a la misma URL.
 
 En el equipo del usuario:
 
@@ -33,7 +33,7 @@ En el equipo del usuario:
   datos/<version>/           datos descomprimidos + manifest.json
   actual                     archivo de texto con la versión activa
   anterior                   versión previa, para "npx leyes-mx revertir"
-  config.json                {"anio": 2026} si se usó --anio
+  config.json                paquete del MCP, manifest y año por defecto (si se especificaron)
 ```
 
 Activación atómica: se verifica el sha256 del tarball, se extrae a `datos/.tmp-*`, se verifica cada archivo contra `INTEGRIDAD.json`, se renombra la carpeta y al final se reescribe `actual` (archivo temporal + rename). Si algo falla no queda nada activo ni a medias. Se usa un archivo `actual` en lugar de un symlink para que funcione igual en Windows. Solo se conservan la versión actual y la anterior.
@@ -54,6 +54,9 @@ Node, sin Python ni módulos nativos. Usa `@modelcontextprotocol/sdk` (1.x) y `z
 | Claude Code | `~/.claude.json` (o `$CLAUDE_CONFIG_DIR/.claude.json`), alcance de usuario | Con el binario: `claude mcp add --transport stdio --scope user leyes-mx -- npx -y leyes-mx servir`. Sin el binario (o con `--sin-binario`): `mcpServers["leyes-mx"]` = `{type: "stdio", command, args, env}`. |
 | Codex | `~/.codex/config.toml` (o `$CODEX_HOME`) | Bloque delimitado por comentarios con la tabla `[mcp_servers.leyes-mx]` (`command`, `args`, `startup_timeout_sec = 60`). |
 | Cursor | `~/.cursor/mcp.json` | `mcpServers["leyes-mx"]` = `{command, args}`. |
+| OpenCode | `~/.config/opencode/opencode.json` | `mcp.servers["leyes-mx"]` con `type: "local"`, el comando completo en un arreglo y `environment`. |
+| Grok | `~/.grok/config.toml` | Bloque delimitado `[mcp_servers.leyes-mx]` con `command`, `args`, `enabled = true` y una tabla `.env`. |
+| Antigravity | `~/.gemini/config/mcp_config.json` | `mcpServers["leyes-mx"]` con `command`, `args` y `env`. |
 | Otro | (ninguno) | `instalar` imprime el bloque JSON genérico cuando no detecta ningún cliente. |
 
 Siempre idempotente (si ya está igual, "sin cambios", sin respaldos nuevos), con `--dry-run` que muestra lo que escribiría, y `desinstalar` solo quita entradas llamadas `leyes-mx` cuyos argumentos son los de este paquete. Si ya existe una entrada `leyes-mx` ajena, no se toca. Un JSON inválido no se sobrescribe.

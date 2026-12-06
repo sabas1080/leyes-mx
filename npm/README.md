@@ -1,6 +1,6 @@
 # leyes-mx (paquete npm)
 
-Leyes y reglamentos fiscales y laborales de México, en tu equipo, para tu asistente. Un servidor MCP (Claude Desktop, Claude Code, Codex, Cursor y cualquier cliente que hable MCP por stdio) y una consulta directa por terminal.
+Leyes y reglamentos fiscales y laborales de México, en tu equipo, para tu asistente. Un servidor MCP (Claude Desktop, Claude Code, Codex, Cursor, OpenCode, Grok, Antigravity y cualquier cliente que hable MCP por stdio) y una consulta directa por terminal.
 
 El paquete lleva solo código. Los textos se descargan aparte (unos 3 MB) desde un Release de GitHub, se verifican con sha256 y quedan en `~/.leyes-mx/`. Una vez instalados se consultan sin conexión.
 
@@ -8,7 +8,7 @@ El paquete lleva solo código. Los textos se descargan aparte (unos 3 MB) desde 
 
 ```bash
 npx leyes-mx instalar                          # descarga los datos y registra el servidor en los clientes que detecte
-npx leyes-mx instalar --cliente claude-code    # o elige: claude-desktop | claude-code | codex | cursor | todos
+npx leyes-mx instalar --cliente claude-code    # o elige: claude-desktop | claude-code | codex | cursor | opencode | grok | antigravity | todos
 npx leyes-mx instalar --dry-run                # muestra qué escribiría, sin escribir
 npx leyes-mx actualizar                        # trae la última versión de los datos
 npx leyes-mx estado                            # versión instalada vs la última publicada, reforma por ley
@@ -22,6 +22,8 @@ npx leyes-mx skill --zip                       # skill leyes-mx para cargar a ma
 ```
 
 Requiere Node 20 o superior. Opciones de `instalar`: `--anio 2026` (año por defecto), `--instrucciones` (agrega un bloque a CLAUDE.md / AGENTS.md, con confirmación o `--si`), `--ruta-absoluta` (escribe la ruta completa de npx), `--sin-binario` (no usa `claude mcp add`), `--sin-datos`, `--sin-skill` (no copia la skill). `buscar` acepta `--sin-glosario`.
+
+`instalar --manifest URL --paquete SPEC` guarda ambos valores en `config.json` dentro de la carpeta de datos. `SPEC` puede ser la URL de un archivo `.tgz` o una referencia como `leyes-mx@0.5.0`. Los clientes usan esa especificación para iniciar el servidor. `actualizar` consulta el manifest de `LEYES_MX_MANIFEST`, de `config.json` o del Release predeterminado, en ese orden. `estado` y `doctor` muestran cuál se usa.
 
 ## Herramientas MCP
 
