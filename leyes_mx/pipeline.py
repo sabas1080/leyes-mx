@@ -26,6 +26,10 @@ def config_ley(sigla, cfg=None):
     raise KeyError(f"ley no configurada: {sigla}")
 
 
+def ley_del_anio(ley: dict, anio: int) -> dict:
+    return {**ley, **ley.get("por_anio", {}).get(str(anio), {})}
+
+
 def sha256_archivo(ruta):
     h = hashlib.sha256()
     with open(ruta, "rb") as f:

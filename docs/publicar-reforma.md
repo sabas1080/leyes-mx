@@ -21,6 +21,8 @@ Si el PDF de la Cámara aún no refleja el decreto, esperar. No se arma el texto
 
 ## 2. Generar la capa del año nuevo
 
+Para sustituir la `url` del PDF y el `nombre` del ordenamiento en el ejercicio nuevo, registra esos campos bajo la clave del año en `por_anio` en `fuentes.json`.
+
 Si el decreto entra en vigor en `<año>` (p. ej. 2027) y `leyes/2026/` queda como está:
 
 ```bash

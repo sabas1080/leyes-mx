@@ -49,6 +49,7 @@ def main():
                   "'consolidacion.reformas' y a consolidacion/<SIGLA>.json y correr scripts/extraer.py (docs/pipeline.md)")
             codigo = 1
             continue
+        ley = P.ley_del_anio(ley, a.anio)
         pdf = P.RAIZ / "fuentes" / str(a.anio) / f"{sigla}.pdf"
         if not a.sin_descargar or not pdf.exists():
             print(f"descargando {ley['url']}")

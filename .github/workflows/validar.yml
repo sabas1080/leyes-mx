@@ -15,6 +15,8 @@ jobs:
           python-version: "3.12"
       - name: Pruebas
         run: python3 -I tests/test_ids.py
+      - name: Pruebas de fuentes por año
+        run: python3 -I tests/test_fuentes.py
       - name: Pruebas del Anexo 8
         run: python3 -I tests/test_anexo8.py
       - name: Pruebas del glosario
