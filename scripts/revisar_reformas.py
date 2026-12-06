@@ -3,8 +3,9 @@
 
 Además compara el PDF del Anexo 8 de la RMF (rmf/<año>/anexo-8/) por sha256 y tamaño y avisa si cambia (el SAT
 publica modificaciones de anexos durante el año); eso nunca se regenera solo.
-Para cada ley de fuentes.json baja el PDF a un directorio temporal, compara "Última Reforma DOF" y sha256 con el
-_meta.json guardado del año vigente, y reporta. Con --aplicar regenera el árbol afectado (solo si pasa la validación).
+Para cada ley de fuentes.json baja el PDF a un directorio temporal y compara "Última Reforma DOF" con la
+capa más reciente, aunque todavía no entre en vigor. La coincidencia de fecha basta aunque difiera el sha256.
+Para las leyes anuales usa la capa del ejercicio y su URL. Con --aplicar regenera la capa comparada si pasa la validación.
 
 Códigos de salida (para cron en un servidor):
   0 = sin cambios        1 = hay cambios (o reforma publicada)        2 = error de descarga o de validación
@@ -56,7 +57,7 @@ def diff_arbol(viejo, nuevo):
 
 def revisar(args):
     cfg = pipeline.cargar_config()
-    anio = args.anio or cfg["anio_vigencia_actual"]
+    anio_ejercicio = args.anio or cfg["anio_vigencia_actual"]
     vigiladas = set()
     est = RAIZ / "proyectos" / "2027" / "estado.json"
     if est.exists():
@@ -67,10 +68,18 @@ def revisar(args):
     try:
         for ley in leyes:
             sigla = ley["sigla"].upper()
-            capa = versiones.capa(RAIZ, sigla, anio)
+            capas = versiones.capas(RAIZ, sigla)
+            if ley.get("anual"):
+                capa = versiones.capa(RAIZ, sigla, anio_ejercicio)
+                detalle = f"no existe leyes/{anio_ejercicio}/{sigla}"
+            else:
+                capa = capas[-1] if capas else None
+                detalle = f"no hay capas de {sigla} en leyes/"
             if capa is None:
-                informe.append({"sigla": sigla, "estado": "sin_datos_previos", "detalle": f"no existe leyes/{anio}/{sigla}"})
+                informe.append({"sigla": sigla, "estado": "sin_datos_previos", "detalle": detalle})
                 continue
+            anio = capa.anio
+            ley = pipeline.ley_del_anio(ley, anio)
             meta = capa.meta
             if ley.get("consolidacion"):  # sin PDF compilado de la Cámara: se compara la lista de reformas de su ficha
                 informe.append(revisar_consolidado(ley, meta, args.offline))
@@ -89,13 +98,15 @@ def revisar(args):
                 continue
             fila = {"sigla": sigla, "fecha_guardada": meta["ultima_reforma_dof"], "fecha_nueva": fecha,
                     "sha_cambio": sha != meta["sha256_pdf"], "estado": "sin_cambios"}
-            if fecha != meta["ultima_reforma_dof"]:
-                fila["estado"] = "reforma_nueva"
-            elif fila["sha_cambio"]:
-                fila["estado"] = "pdf_distinto_misma_fecha"
+            fecha_fuente = (meta.get("fuente") or {}).get("fecha_dof")
+            if fecha is None or fecha not in (meta["ultima_reforma_dof"], fecha_fuente):
+                if fecha != meta["ultima_reforma_dof"]:
+                    fila["estado"] = "reforma_nueva"
+                elif fila["sha_cambio"]:
+                    fila["estado"] = "pdf_distinto_misma_fecha"
             if fila["estado"] != "sin_cambios" and sigla in vigiladas and fila["estado"] == "reforma_nueva":
                 fila["promover_2027"] = True
-            heredan = [c.anio for c in versiones.capas(RAIZ, sigla) if c.hereda_de == anio]
+            heredan = [c.anio for c in capas if c.hereda_de == anio]
             if fila["estado"] != "sin_cambios" and args.aplicar and not args.dry_run and capa.hereda_de is None and heredan:
                 # reescribir la base rompería la herencia: las capas posteriores guardan solo deltas contra el texto actual de esta
                 fila["estado"] = "base_con_capas"
@@ -123,7 +134,7 @@ def revisar(args):
             informe.append(fila)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    return anio, informe, errores
+    return anio_ejercicio, informe, errores
 
 
 def revisar_anexos(args):
@@ -229,7 +240,7 @@ def main():
     ap.add_argument("--aplicar", action="store_true", help="regenera las leyes que cambiaron (si pasan la validación)")
     ap.add_argument("--offline", action="store_true", help="usa los PDF locales de fuentes/ en lugar de descargar (para probar)")
     ap.add_argument("--solo", nargs="*")
-    ap.add_argument("--anio", type=int)
+    ap.add_argument("--anio", type=int, help="elige el ejercicio de las leyes anuales (por defecto, el configurado)")
     ap.add_argument("--resumen-md")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
