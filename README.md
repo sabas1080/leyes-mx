@@ -10,13 +10,15 @@ El texto sale de los PDF oficiales de la Cámara de Diputados, sin editar. Lo qu
 
 ## Instalar con npx
 
-Para usar estas leyes desde Claude Desktop, Codex (incluida la app de escritorio de ChatGPT), Claude Code, Cursor o cualquier cliente que hable MCP, en tu propio equipo y sin internet para consultar:
+Para usar estas leyes desde Claude Desktop, Codex (incluida la app de escritorio de ChatGPT), Claude Code, Cursor, OpenCode, Grok, Antigravity o cualquier cliente que hable MCP, en tu propio equipo y sin internet para consultar:
 
 ```bash
 npx leyes-mx instalar
 ```
 
-Descarga los datos (unos 3 MB, con verificación sha256), detecta tus clientes, registra el servidor y, donde aplica, copia la skill. Al terminar explica en español qué hacer: **reiniciar Claude Desktop por completo** (cerrarlo del todo y abrirlo) y pegar una pregunta de prueba ("¿Qué dice el artículo 28 de la LISR?"); si funcionó, la respuesta cita la ley, el artículo y la vigencia. Con `--cliente claude-desktop|claude-code|codex|cursor|todos` eliges uno y con `--dry-run` ves qué haría sin escribir nada.
+Descarga los datos (unos 3 MB, con verificación sha256), detecta tus clientes, registra el servidor y, donde aplica, copia la skill. Al terminar explica en español qué hacer: **reiniciar Claude Desktop por completo** (cerrarlo del todo y abrirlo) y pegar una pregunta de prueba ("¿Qué dice el artículo 28 de la LISR?"); si funcionó, la respuesta cita la ley, el artículo y la vigencia. Con `--cliente` puedes elegir `claude-desktop`, `claude-code`, `codex`, `cursor`, `opencode`, `grok`, `antigravity` o `todos`. En el modo `todos`, OpenCode, Grok y Antigravity se incluyen cuando existe su directorio de configuración. Con `--dry-run` ves qué haría el instalador sin escribir nada.
+
+Para instalar desde un Release del fork, sigue [Instalación desde el fork](FORK.md#cómo-se-instala). `--paquete` fija la especificación que ejecutan los clientes y `--manifest` guarda el origen de los datos que usa `actualizar`.
 
 ```bash
 npx leyes-mx actualizar     # cuando salga una ley, una reforma o un cambio del glosario; refresca también la skill

@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
+import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { correr, REPO } from "./ayuda.js";
 
@@ -43,7 +44,7 @@ test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 test("instalar --dry-run no escribe nada", () => {
   const antes = [desktop, cursor, codex, claudeJson].map(leer);
-  const r = run(["instalar", "--cliente", "todos", "--dry-run", "--sin-binario"]);
+  const r = run(["instalar", "--cliente", "todos", "--dry-run", "--sin-binario", "--manifest", ENV.LEYES_MX_MANIFEST, "--paquete", "leyes-mx@0.5.0"]);
   assert.equal(r.status, 0, salida(r));
   assert.match(r.stdout, /Simulación/);
   assert.match(r.stdout, /claude-desktop: agregado/);
@@ -69,7 +70,7 @@ test("instalar --cliente todos: datos + 4 clientes, fusionando sin pisar", () =>
   assert.ok(cu.mcpServers.otro && cu.mcpServers["leyes-mx"]);
   const cj = JSON.parse(leer(claudeJson));
   assert.equal(cj.numStartups, 3);
-  assert.deepEqual(cj.mcpServers["leyes-mx"], { type: "stdio", command: "npx", args: ["-y", "leyes-mx", "servir"], env: {} });
+  assert.deepEqual(cj.mcpServers["leyes-mx"], { type: "stdio", command: "npx", args: ["-y", "leyes-mx", "servir"], env: { LEYES_MX_MANIFEST: ENV.LEYES_MX_MANIFEST } });
   const t = leer(codex);
   assert.match(t, /\[mcp_servers\.otro\]/);
   assert.match(t, /\[mcp_servers\.leyes-mx\]\ncommand = "npx"\nargs = \["-y", "leyes-mx", "servir"\]\nstartup_timeout_sec = 60/);
@@ -156,6 +157,39 @@ test("actualizar con versión nueva: descarga, verifica sha256, activa y conserv
   assert.equal(leer(path.join(LM, "actual")).trim(), "2026.11.02");
   run(["actualizar"], env);
   assert.equal(leer(path.join(LM, "actual")).trim(), "2026.11.03");
+});
+
+test("instalar persiste manifest y paquete, y actualizar respeta la config y el entorno", () => {
+  const base = path.join(tmp, "config-persistida");
+  const home = path.join(base, "home");
+  const env = { HOME: home, LEYES_MX_HOME: base, LEYES_MX_MANIFEST: undefined,
+    CLAUDE_CONFIG_DIR: path.join(home, "claude"), CODEX_HOME: path.join(home, "codex") };
+  const manifest = pathToFileURL(path.join(A, "manifest.json")).href;
+  const paquete = "https://example.test/leyes-mx-0.5.0.tgz";
+  let r = run(["instalar", "--cliente", "claude-code", "--sin-binario", "--sin-datos", "--manifest", manifest, "--paquete", paquete], env);
+  assert.equal(r.status, 0, salida(r));
+  assert.deepEqual(JSON.parse(leer(path.join(base, "config.json"))), { manifest, paquete });
+  const entrada = JSON.parse(leer(path.join(env.CLAUDE_CONFIG_DIR, ".claude.json"))).mcpServers["leyes-mx"];
+  assert.deepEqual(entrada, { type: "stdio", command: "npx", args: ["-y", paquete, "servir"], env: {} });
+
+  r = run(["actualizar"], env);
+  assert.equal(r.status, 0, salida(r));
+  assert.match(r.stdout, /Datos instalados: 2026\.11\.02/);
+  r = run(["estado"], env);
+  assert.ok(r.stdout.includes(`Manifest: ${manifest} (config)`), salida(r));
+
+  const alterno = path.join(B, "manifest.json");
+  const entorno = { ...env, LEYES_MX_MANIFEST: alterno };
+  r = run(["actualizar"], entorno);
+  assert.equal(r.status, 0, salida(r));
+  assert.match(r.stdout, /Datos instalados: 2026\.11\.03/);
+  r = run(["doctor"], entorno);
+  assert.ok(r.stdout.includes(`Manifest: ${alterno} (entorno)`), salida(r));
+  assert.equal(JSON.parse(leer(path.join(base, "config.json"))).manifest, manifest);
+
+  r = run(["desinstalar", "--sin-binario"], env);
+  assert.equal(r.status, 0, salida(r));
+  assert.deepEqual(JSON.parse(leer(path.join(env.CLAUDE_CONFIG_DIR, ".claude.json"))).mcpServers, {});
 });
 
 function nuevaVersionAlterada(dir, version, modo) {

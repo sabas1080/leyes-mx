@@ -7,40 +7,20 @@ el paquete `.tgz`, así que el código y los datos quedan fijados en una versió
 
 ## Cómo se instala
 
-Usa el paquete del primer Release y el manifest de datos del fork.
+Copia la liga del archivo `.tgz` de un Release que incluya este instalador. Sustituye `<tag>` y `<versión>` por los valores de ese Release. Abre una vez OpenCode, Grok y Antigravity para que exista el directorio de configuración de cada cliente, o selecciónalo explícitamente con `--cliente`.
 
 ```bash
-export URL=https://github.com/sabas1080/leyes-mx/releases/download/datos-2026.12.05/leyes-mx-0.5.0.tgz
-export MAN=https://github.com/sabas1080/leyes-mx/releases/latest/download/manifest.json
-LEYES_MX_MANIFEST="$MAN" npx -y "$URL" actualizar
-npx -y "$URL" estado
+TGZ='https://github.com/sabas1080/leyes-mx/releases/download/<tag>/leyes-mx-<versión>.tgz'
+npx -y "$TGZ" instalar --cliente todos \
+  --manifest https://github.com/sabas1080/leyes-mx/releases/latest/download/manifest.json \
+  --paquete "$TGZ"
 ```
 
-Comprueba primero si ya existe un servidor llamado `leyes-mx` en tu cliente.
-Si la entrada existe, revísala antes de registrar el servidor del fork.
-Ejecuta el comando que corresponda a tu cliente.
+Revisa el resultado de cada cliente. Si el instalador indica que conservó una entrada manual llamada `leyes-mx`, respáldala y retírala desde ese cliente antes de repetir la instalación. Reinicia los clientes abiertos para que carguen la configuración nueva.
 
-```bash
-claude mcp add --env LEYES_MX_MANIFEST="$MAN" --transport stdio --scope user leyes-mx -- npx -y "$URL" servir
-codex mcp add leyes-mx --env LEYES_MX_MANIFEST="$MAN" -- npx -y "$URL" servir
-grok mcp add --scope user -e LEYES_MX_MANIFEST="$MAN" leyes-mx -- npx -y "$URL" servir
-```
+El manifest y el paquete quedan guardados en `~/.leyes-mx/config.json`. Con la misma liga del paquete, ejecuta `npx -y "$TGZ" actualizar` para descargar los datos nuevos y `npx -y "$TGZ" estado` para comprobar el manifest efectivo. Si tienes asignada la variable `LEYES_MX_MANIFEST`, su valor tiene prioridad sobre el guardado.
 
-En Codex, agrega `startup_timeout_sec = 60` a la tabla
-`[mcp_servers.leyes-mx]` de `~/.codex/config.toml`.
-
-En OpenCode y Antigravity, agrega la entrada `leyes-mx` al JSON existente y
-conserva las demás claves. En Agydra, aplica la entrada de Antigravity al
-archivo `mcp_config.json` de cada perfil.
-
-| Cliente | Clave | Configuración |
-|---|---|---|
-| OpenCode | `mcp.servers.leyes-mx` | `type: local`, `command: ["npx", "-y", URL, "servir"]`, `environment: {"LEYES_MX_MANIFEST": MAN}` |
-| Antigravity | `mcpServers.leyes-mx` | `command: "npx"`, `args: ["-y", URL, "servir"]`, `env: {"LEYES_MX_MANIFEST": MAN}` |
-
-En el JSON, usa los valores completos de `URL` y `MAN` que aparecen arriba.
-El tag y la URL del paquete cambian con cada Release que modifica `npm/`.
-La fase 3 automatizará la actualización de esa referencia.
+Para usar Antigravity sin interfaz, agrega `mcp(leyes-mx/*)` a `permissions.allow` en `antigravity-cli/settings.json`. Si usas Agydra, replica la configuración con `agydra share-config`.
 
 ## Divergencias con el original
 
