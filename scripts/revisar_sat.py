@@ -38,16 +38,21 @@ class Enlaces(HTMLParser):
             self.actual = None
 
 
-def extraer(html, base=BASE):
+def enlace_rmf(url, texto, anio):
+    ruta = url.casefold().split("?", 1)[0].split("#", 1)[0]
+    return f"/documentos{anio}/rmf/" in ruta and "anticipada" not in url.casefold() and "anticipada" not in texto.casefold()
+
+
+def extraer(html, base=BASE, anio=None):
     parser = Enlaces()
     parser.feed(html)
     items = {}
     for href, texto in parser.enlaces:
-        if not href or "anticipada" in href.casefold() or "anticipada" in texto.casefold():
-            continue
-        if not re.search(r"\.pdf(?:$|[?#])", href, re.I):
+        if not href or not re.search(r"\.pdf(?:$|[?#])", href, re.I):
             continue
         url = urljoin(base, href)
+        if not enlace_rmf(url, texto, anio or r"\d+"):
+            continue
         items[url] = {"url": url, "texto": texto}
     return [items[url] for url in sorted(items, key=str.casefold)]
 
@@ -61,8 +66,8 @@ def leer_lista(ruta):
     return datos
 
 
-def revisar(html, anterior, base=BASE):
-    actual = extraer(html, base)
+def revisar(html, anterior, base=BASE, anio=None):
+    actual = extraer(html, base, anio)
     antes = {x["url"]: x for x in anterior}
     ahora = {x["url"]: x for x in actual}
     nuevas = [ahora[u] for u in sorted(ahora.keys() - antes.keys(), key=str.casefold)]
@@ -88,7 +93,7 @@ def main(argv=None):
             with urllib.request.urlopen(req, timeout=60) as respuesta:
                 html = respuesta.read().decode("utf-8", errors="replace")
         anterior = leer_lista(ruta)
-        actual, nuevas, desaparecidas = revisar(html, anterior)
+        actual, nuevas, desaparecidas = revisar(html, anterior, anio=anio)
     except (OSError, ValueError, urllib.error.URLError) as exc:
         print(f"Error al revisar minisitio del SAT: {exc}", file=sys.stderr)
         return 2
