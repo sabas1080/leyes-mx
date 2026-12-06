@@ -1,0 +1,59 @@
+{
+  "sigla": "1RM",
+  "tipo": "modificacion",
+  "nombre_oficial": "Primera Resolución de Modificaciones a la Resolución Miscelánea Fiscal para 2026",
+  "modifica": "RMF",
+  "numero": 1,
+  "publicacion_dof": "2026-07-09",
+  "fuente_url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/1aRM_RMF2026.pdf",
+  "archivo": "1aRM.pdf",
+  "sha256_pdf": "ff4b0ed8957f4ff5cbb678f8fdd2e4da84b3a4a96d259027ed0d817c255e6e37",
+  "reglas_reformadas": [
+    "2.1.6",
+    "2.4.1",
+    "2.7.1.48",
+    "2.7.3.1",
+    "2.7.3.2",
+    "2.7.3.3",
+    "2.7.3.4",
+    "2.7.3.5",
+    "2.7.3.7",
+    "2.7.3.8",
+    "2.7.3.9",
+    "2.7.4.1",
+    "2.7.5.8",
+    "2.10.10",
+    "2.11.3",
+    "2.14.3",
+    "2.14.9",
+    "2.14.11",
+    "3.15.14",
+    "3.16.11",
+    "5.2.7",
+    "5.2.8",
+    "5.2.48",
+    "9.4.6",
+    "10.16",
+    "11.7.1",
+    "11.9.13",
+    "12.1.2",
+    "12.1.9",
+    "12.1.11"
+  ],
+  "reglas_adicionadas": [
+    "3.5.23",
+    "9.1.23",
+    "9.1.24",
+    "11.7.3",
+    "11.18.1",
+    "11.18.2",
+    "11.18.3"
+  ],
+  "reglas_derogadas": [
+    "2.12.4"
+  ],
+  "otros_cambios": [
+    "el Glosario, fracción II, numeral 58",
+    "el Capítulo 11.18."
+  ]
+}

@@ -4,7 +4,7 @@ Operaciones simuladas o inexistentes (art. 69-B del CFF) y listados de contribuy
 
 Palabras: operaciones inexistentes, operaciones simuladas, 69-B, listado definitivo, contribuyentes incumplidos, empresas que facturan.
 
-55 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+56 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -37,6 +37,7 @@ Palabras: operaciones inexistentes, operaciones simuladas, 69-B, listado definit
 | RMF | regla 2.18.1 | 2 | texto | [regla-2.18.1.md](../../rmf/2026/rmf/reglas/regla-2.18.1.md) |
 | RMF | regla 2.3.3 | 2 | texto | [regla-2.3.3.md](../../rmf/2026/rmf/reglas/regla-2.3.3.md) |
 | RMF | regla 2.5.9 | 2 | texto | [regla-2.5.9.md](../../rmf/2026/rmf/reglas/regla-2.5.9.md) |
+| RMF | regla 2.7.1.49 (adicionada por la 4a RM) | 2 | texto | [regla-2.7.1.49.md](../../rmf/2026/4rm/reglas/regla-2.7.1.49.md) |
 | RMF | regla 2.7.2.1 | 2 | texto | [regla-2.7.2.1.md](../../rmf/2026/rmf/reglas/regla-2.7.2.1.md) |
 | RMF | regla 2.7.2.12 | 2 | texto | [regla-2.7.2.12.md](../../rmf/2026/rmf/reglas/regla-2.7.2.12.md) |
 | RMF | regla 2.7.4.2 | 2 | texto | [regla-2.7.4.2.md](../../rmf/2026/rmf/reglas/regla-2.7.4.2.md) |

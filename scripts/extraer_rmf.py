@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from leyes_mx import pipeline as P  # noqa: E402
-from leyes_mx import rmf  # noqa: E402
+from leyes_mx import rmf, rmf_modificacion  # noqa: E402
 
 
 def main():
@@ -32,7 +32,14 @@ def main():
         if not a.sin_descargar or not pdf.exists():
             print(f"descargando {r['url']}")
             P.descargar(r["url"], pdf)
-        res = rmf.construir(pdf, anio, r)
+        if r.get("tipo") == "modificacion":
+            res = rmf_modificacion.construir_modificacion(pdf, anio, r)
+            faltan, sobran = res["faltan_en_cuerpo"], res["sobran_en_cuerpo"]
+            print(f"{r['sigla']}: faltan_en_cuerpo={faltan}, sobran_en_cuerpo={sobran}")
+            if faltan or sobran:
+                sys.exit(f"{r['sigla']}: el resolutivo y el cuerpo no coinciden")
+        else:
+            res = rmf.construir(pdf, anio, r)
         print(f"{r['sigla']}: {res['reglas']} reglas, sha256 {res['sha256'][:12]}")
 
 

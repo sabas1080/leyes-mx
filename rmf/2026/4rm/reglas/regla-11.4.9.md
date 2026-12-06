@@ -1,0 +1,19 @@
+---
+regla: "11.4.9"
+modifica: "RMF"
+numero: 4
+publicacion_dof: "2026-10-30"
+fuente_url: "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/4aRM_RMF2026_DOF-30102026.pdf"
+resolucion: "4a RM"
+cambio: "reforma"
+alcance: ""
+pagina_pdf: 9
+sha256_fuente: "339e9e594f95991668e67303f81062da6bc3e33c589b1674cc1561771b0cf35f"
+titulo: "Manifestación de las entidades financieras y demás entidades a que se refiere el artículo Primero del Decreto referido en este Capítulo para participar en el Sorteo “El Buen Fin”"
+---
+
+Para los efectos de los artículos 33-B, primer párrafo, fracción IV del CFF y Primero, en relación con el Segundo, primer párrafo, ambos del Decreto a que se refiere este Capítulo, las entidades financieras y demás entidades a que se refiere el artículo Primero del citado Decreto, que pretendan participar con la entrega de premios en el Sorteo “El Buen Fin”, deberán manifestar su voluntad, en términos de la ficha de trámite 1/DEC- 3 “Aviso para participar en el Sorteo “El Buen Fin” conforme al Decreto por el que se otorgan estímulos fiscales para incentivar el uso de medios de pago electrónicos”, contenida en el Anexo 2.
+
+## Fundamento
+
+CFF 33-B, Decreto DOF 30/09/2026 Primero, Segundo

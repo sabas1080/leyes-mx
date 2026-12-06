@@ -161,7 +161,7 @@ test("buscar encuentra reglas de la RMF: el caso reportado (DIOT y RESICO) con l
     const r = await c.callTool({ name: "buscar", arguments: { consulta } });
     assert.ok(r.structuredContent.reglas.slice(0, 3).some((x) => x.regla === "3.13.17"), consulta);
     assert.match(txt(r), /RMF regla 3\.13\.17/);
-    assert.match(txt(r), /NO tiene aplicadas las resoluciones de modificación/);
+    assert.match(txt(r), /Resoluciones de modificación cargadas: .*4a RM \(DOF 2026-10-30\)/);
   }
   const rmf = await c.callTool({ name: "buscar", arguments: { consulta: "DIOT", ley: "rmf", limite: 8 } });
   assert.deepEqual(rmf.structuredContent.resultados, []);
@@ -270,13 +270,17 @@ test("los artículos 96 y 152 de la LISR remiten al Anexo 8", async () => {
   }
 });
 
-test("obtener_regla: texto, fundamento, remisiones y la advertencia de que no trae las modificaciones", async () => {
+test("obtener_regla: texto, fundamento, remisiones y resoluciones cargadas", async () => {
   const r = await c.callTool({ name: "obtener_regla", arguments: { regla: "2.7.1.1" } });
   const t = txt(r);
   assert.match(t, /regla 2\.7\.1\.1/);
   assert.match(t, /Almacenamiento de CFDI/);
   assert.match(t, /Fundamento \(tal como lo imprime la RMF\): CFF 28, 30/);
-  assert.match(t, /NO tiene aplicadas las resoluciones de modificación/);
+  assert.match(t, /Resoluciones de modificación cargadas/);
+  for (const [numero, fecha] of [[1, "2026-07-09"], [2, "2026-10-01"], [3, "2026-10-02"], [4, "2026-10-30"]]) {
+    assert.ok(t.includes(`${numero}a RM (DOF ${fecha})`));
+  }
+  assert.ok(t.includes("3a RM (DOF 2026-10-02) — solo Anexo 7"));
   assert.equal(r.structuredContent.encontrado, true);
   assert.deepEqual(r.structuredContent.referencias_leyes, { CFF: ["28", "30"] });
   assert.match(r.structuredContent.texto, /Para los efectos de los artículos 28/); // el texto viaja también en structuredContent (Claude Desktop lee solo eso)

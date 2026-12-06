@@ -17,6 +17,8 @@ jobs:
         run: python3 -I tests/test_ids.py
       - name: Pruebas de fuentes por año
         run: python3 -I tests/test_fuentes.py
+      - name: Pruebas de las modificaciones de la RMF
+        run: python3 -I tests/test_rmf_modificacion.py
       - name: Pruebas del Anexo 8
         run: python3 -I tests/test_anexo8.py
       - name: Pruebas del glosario

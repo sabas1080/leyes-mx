@@ -1,11 +1,11 @@
 # Resolución Miscelánea Fiscal (RMF): una regla por archivo
 
-Código en `leyes_mx/rmf.py` (extracción) y `leyes_mx/rmf_validar.py` (validación); script `scripts/extraer_rmf.py`; configuración en `fuentes.json`, clave `rmf`.
+El script `scripts/extraer_rmf.py` lee las fuentes de la clave `rmf` de `fuentes.json`. `leyes_mx/rmf.py` extrae la resolución original, `leyes_mx/rmf_modificacion.py` extrae las modificaciones y `leyes_mx/rmf_validar.py` valida ambas.
 
 ## Alcance
 
 - Solo el texto **publicado en el DOF** y alojado por el SAT en su página de normatividad (RMF y resoluciones de modificación). No se usan versiones anticipadas ni compiladas.
-- Hoy: la RMF para 2026 (DOF 28-12-2025). Faltan, y se agregan una por una, la 1a (09-07-2026), la 2a (01-10-2026) y la 3a (02-10-2026) resoluciones de modificación. **Mientras no estén aplicadas, una regla modificada o derogada sigue con su texto original.**
+- La base contiene la RMF para 2026 (DOF 28-12-2025) y sus cuatro resoluciones de modificación publicadas el 09-07, 01-10, 02-10 y 30-10 de 2026. La 3a RM da a conocer la Primera Modificación al Anexo 7.
 - Los anexos no están (salvo el Anexo 8, ver [anexo-8.md](anexo-8.md)).
 
 ## Salida
@@ -21,6 +21,19 @@ rmf/2026/rmf/transitorios.md           transitorios finales y firmas
 
 Front matter de cada regla: `regla`, `titulo`, `ubicacion`, `estatus`, `pagina_pdf`, `fundamento` (texto exacto de la línea en cursiva), `referencias_leyes` (por ejemplo `{"CFF": ["29", "29-A"]}`), `referencias_reglas` y, si algún fragmento del fundamento no se pudo interpretar (por ejemplo "Decretos región fronteriza norte 30/12/2020 Segundo"), `referencias_parcial: true`. **El texto de `fundamento` es el que manda;** las referencias separadas son un apoyo.
 
+### Resoluciones de modificación
+
+Cada resolución ocupa su propia carpeta. La 3a RM contiene el resolutivo ÚNICO, los transitorios y los metadatos.
+
+```
+rmf/2026/4rm/reglas/regla-2.1.6.md   fragmento publicado, con el alcance, tipo de cambio y fecha del DOF
+rmf/2026/4rm/_meta.json               fuente, hash del PDF y listas de cambios
+rmf/2026/4rm/resolutivo.md           resolutivo PRIMERO y fragmentos ajenos a las reglas
+rmf/2026/4rm/transitorios.md         resolutivos posteriores y transitorios
+```
+
+El texto original y cada modificación se conservan por publicación, sin consolidar. Los puntos suspensivos señalan texto sin cambio. `obtener_regla` muestra los fragmentos por fecha del DOF e indica el origen de las adiciones completas y las derogaciones. `buscar` y `temas` indexan las reglas originales y las adiciones completas bajo la sigla RMF.
+
 ## Cómo se lee el PDF
 
 La RMF no se corta por "Artículo N.". Distingue cada parte por **tipografía**, así que se lee con `pdftohtml -xml` (negrita, cursiva y posición) y no con `pdftotext`:
@@ -34,6 +47,8 @@ La RMF no se corta por "Artículo N.". Distingue cada parte por **tipografía**,
 ## Controles
 
 `scripts/validar.py` (y el CI) revisa: nombres vs front matter, sin reglas repetidas ni huecos de numeración dentro de cada capítulo, título y texto no vacíos, sha256 consistente, y que **cada artículo citado en el fundamento exista** en `leyes/` (para las leyes que ya están en la base). Con `--pdf` y el PDF en `fuentes/2026/RMF.pdf`, cuenta las reglas con una ruta distinta (`pdftotext -layout`, sin tipografía) y exige el mismo número.
+
+Para cada modificación, el extractor cruza las reglas enumeradas en PRIMERO con los fragmentos identificados en el cuerpo. Los rangos se resuelven con los números del capítulo que aparecen en el cuerpo. El extractor informa faltantes y sobrantes. El validador comprueba los metadatos y el antecedente de cada regla modificada o derogada. Con `--pdf` repite el cruce contra los PDF oficiales disponibles en `fuentes/2026/`.
 
 Medidas al construirla (2026-11-05): 1,208 reglas sin huecos ni repetidas; cruce independiente 1,208 = 1,208; 2,852 referencias a artículos de las leyes que ya están en la base y ninguna apunta a un artículo inexistente; comparando palabra por palabra el texto del PDF contra lo escrito, falta solo una palabra que el PDF parte en dos fragmentos ("denomina" + "da") y que aquí queda unida.
 

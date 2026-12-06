@@ -4,7 +4,7 @@ Enajenación de inmuebles, notarios y fedatarios públicos.
 
 Palabras: enajenación de bienes inmuebles, fedatario público, fedatarios públicos, notario, adquisición de inmuebles, escritura pública, enajenación de acciones, ingresos por enajenación de bienes.
 
-133 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+134 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -116,6 +116,7 @@ Palabras: enajenación de bienes inmuebles, fedatario público, fedatarios públ
 | RMF | regla 2.1.16 | 2 | texto | [regla-2.1.16.md](../../rmf/2026/rmf/reglas/regla-2.1.16.md) |
 | RMF | regla 2.13.14 | 2 | texto | [regla-2.13.14.md](../../rmf/2026/rmf/reglas/regla-2.13.14.md) |
 | RMF | regla 2.19.11 | 2 | texto | [regla-2.19.11.md](../../rmf/2026/rmf/reglas/regla-2.19.11.md) |
+| RMF | regla 2.5.25 (adicionada por la 4a RM) | 2 | texto | [regla-2.5.25.md](../../rmf/2026/4rm/reglas/regla-2.5.25.md) |
 | RMF | regla 2.7.2.1 | 2 | texto | [regla-2.7.2.1.md](../../rmf/2026/rmf/reglas/regla-2.7.2.1.md) |
 | RMF | regla 2.7.5.4 | 2 | texto | [regla-2.7.5.4.md](../../rmf/2026/rmf/reglas/regla-2.7.5.4.md) |
 | RMF | regla 3.11.3 | 2 | texto | [regla-3.11.3.md](../../rmf/2026/rmf/reglas/regla-3.11.3.md) |

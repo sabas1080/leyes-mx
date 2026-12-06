@@ -4,7 +4,7 @@ Hidrocarburos, petrolíferos, gasolina y diésel, controles volumétricos y la L
 
 Palabras: hidrocarburo, petrolífero, petróleo, gasolina, diésel, biodiésel, turbosina, gas natural, gas licuado de petróleo, combustible, controles volumétricos, asignatario, estaciones de servicio, ingresos petroleros, contrato para la exploración y extracción. Reglas cuyo fundamento cita: LISH, LSH.
 
-121 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+122 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -84,6 +84,7 @@ Palabras: hidrocarburo, petrolífero, petróleo, gasolina, diésel, biodiésel, 
 | RMF | regla 10.3 | 8 | encabezado, fundamento | [regla-10.3.md](../../rmf/2026/rmf/reglas/regla-10.3.md) |
 | RMF | regla 10.4 | 8 | encabezado, fundamento | [regla-10.4.md](../../rmf/2026/rmf/reglas/regla-10.4.md) |
 | RMF | regla 10.9 | 8 | encabezado, fundamento | [regla-10.9.md](../../rmf/2026/rmf/reglas/regla-10.9.md) |
+| RMF | regla 11.7.3 (adicionada por la 1a RM) | 8 | encabezado, texto | [regla-11.7.3.md](../../rmf/2026/1rm/reglas/regla-11.7.3.md) |
 | RMF | regla 3.3.1.11 | 8 | encabezado, texto | [regla-3.3.1.11.md](../../rmf/2026/rmf/reglas/regla-3.3.1.11.md) |
 | RMF | regla 3.3.1.13 | 8 | encabezado, texto | [regla-3.3.1.13.md](../../rmf/2026/rmf/reglas/regla-3.3.1.13.md) |
 | RMF | regla 3.3.1.41 | 8 | encabezado, texto | [regla-3.3.1.41.md](../../rmf/2026/rmf/reglas/regla-3.3.1.41.md) |

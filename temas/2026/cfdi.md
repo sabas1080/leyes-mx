@@ -4,7 +4,7 @@ Expedición, requisitos, cancelación y complementos de los CFDI.
 
 Palabras: comprobante fiscal digital por internet, CFDI, factura electrónica, proveedor de certificación, complemento carta porte, carta porte, complemento de pago, comprobante fiscal, sello digital, cancelación de los comprobantes.
 
-296 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+301 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -125,10 +125,12 @@ Palabras: comprobante fiscal digital por internet, CFDI, factura electrónica, p
 | RMF | regla 12.2.9 | 10 | encabezado, texto | [regla-12.2.9.md](../../rmf/2026/rmf/reglas/regla-12.2.9.md) |
 | RMF | regla 2.2.8 | 10 | encabezado, texto | [regla-2.2.8.md](../../rmf/2026/rmf/reglas/regla-2.2.8.md) |
 | RMF | regla 2.7.1.41 | 10 | encabezado, texto | [regla-2.7.1.41.md](../../rmf/2026/rmf/reglas/regla-2.7.1.41.md) |
+| RMF | regla 2.7.1.49 (adicionada por la 4a RM) | 10 | encabezado, texto | [regla-2.7.1.49.md](../../rmf/2026/4rm/reglas/regla-2.7.1.49.md) |
 | RMF | regla 2.7.5.7 | 10 | encabezado | [regla-2.7.5.7.md](../../rmf/2026/rmf/reglas/regla-2.7.5.7.md) |
 | RMF | regla 3.18.34 | 10 | encabezado, texto | [regla-3.18.34.md](../../rmf/2026/rmf/reglas/regla-3.18.34.md) |
 | RMF | regla 11.1.3 | 9 | encabezado, texto | [regla-11.1.3.md](../../rmf/2026/rmf/reglas/regla-11.1.3.md) |
 | RMF | regla 11.12.1 | 9 | encabezado, texto | [regla-11.12.1.md](../../rmf/2026/rmf/reglas/regla-11.12.1.md) |
+| RMF | regla 2.7.1.51 (adicionada por la 4a RM) | 9 | encabezado, texto | [regla-2.7.1.51.md](../../rmf/2026/4rm/reglas/regla-2.7.1.51.md) |
 | RMF | regla 2.9.3 | 9 | encabezado, texto | [regla-2.9.3.md](../../rmf/2026/rmf/reglas/regla-2.9.3.md) |
 | RMF | regla 3.13.13 | 9 | encabezado, texto | [regla-3.13.13.md](../../rmf/2026/rmf/reglas/regla-3.13.13.md) |
 | RMF | regla 3.3.1.7 | 9 | texto | [regla-3.3.1.7.md](../../rmf/2026/rmf/reglas/regla-3.3.1.7.md) |
@@ -136,6 +138,7 @@ Palabras: comprobante fiscal digital por internet, CFDI, factura electrónica, p
 | RMF | regla 12.3.4 | 8 | encabezado, texto | [regla-12.3.4.md](../../rmf/2026/rmf/reglas/regla-12.3.4.md) |
 | RMF | regla 2.7.1.37 | 8 | encabezado, texto | [regla-2.7.1.37.md](../../rmf/2026/rmf/reglas/regla-2.7.1.37.md) |
 | RMF | regla 2.7.1.5 | 8 | encabezado, texto | [regla-2.7.1.5.md](../../rmf/2026/rmf/reglas/regla-2.7.1.5.md) |
+| RMF | regla 2.7.1.50 (adicionada por la 4a RM) | 8 | encabezado, texto | [regla-2.7.1.50.md](../../rmf/2026/4rm/reglas/regla-2.7.1.50.md) |
 | RMF | regla 3.9.1.3 | 8 | texto | [regla-3.9.1.3.md](../../rmf/2026/rmf/reglas/regla-3.9.1.3.md) |
 | CFF | 82-G | 7 | texto | [art-0082-G.md](../../leyes/2026/CFF/art-0082-G.md) |
 | RLISR | 114 | 7 | texto | [art-0114.md](../../leyes/2026/RLISR/art-0114.md) |
@@ -151,6 +154,7 @@ Palabras: comprobante fiscal digital por internet, CFDI, factura electrónica, p
 | RMF | regla 3.18.10 | 7 | encabezado, texto | [regla-3.18.10.md](../../rmf/2026/rmf/reglas/regla-3.18.10.md) |
 | RMF | regla 3.7.1 | 7 | encabezado, texto | [regla-3.7.1.md](../../rmf/2026/rmf/reglas/regla-3.7.1.md) |
 | RMF | regla 9.1.21 | 7 | encabezado, texto | [regla-9.1.21.md](../../rmf/2026/rmf/reglas/regla-9.1.21.md) |
+| RMF | regla 9.1.23 (adicionada por la 1a RM) | 7 | encabezado, texto | [regla-9.1.23.md](../../rmf/2026/1rm/reglas/regla-9.1.23.md) |
 | LIF | 20 | 6 | texto | [art-0020.md](../../leyes/2026/LIF/art-0020.md) |
 | LISR | 147 | 6 | texto | [art-0147.md](../../leyes/2026/LISR/art-0147.md) |
 | LISR | 28 | 6 | texto | [art-0028.md](../../leyes/2026/LISR/art-0028.md) |
@@ -236,6 +240,7 @@ Palabras: comprobante fiscal digital por internet, CFDI, factura electrónica, p
 | RMF | regla 12.3.16 | 2 | texto | [regla-12.3.16.md](../../rmf/2026/rmf/reglas/regla-12.3.16.md) |
 | RMF | regla 12.3.18 | 2 | texto | [regla-12.3.18.md](../../rmf/2026/rmf/reglas/regla-12.3.18.md) |
 | RMF | regla 2.2.22 | 2 | texto | [regla-2.2.22.md](../../rmf/2026/rmf/reglas/regla-2.2.22.md) |
+| RMF | regla 3.10.1.26 (adicionada por la 4a RM) | 2 | texto | [regla-3.10.1.26.md](../../rmf/2026/4rm/reglas/regla-3.10.1.26.md) |
 | RMF | regla 3.13.7 | 2 | texto | [regla-3.13.7.md](../../rmf/2026/rmf/reglas/regla-3.13.7.md) |
 | RMF | regla 3.2.1 | 2 | texto | [regla-3.2.1.md](../../rmf/2026/rmf/reglas/regla-3.2.1.md) |
 | RMF | regla 3.2.4 | 2 | texto | [regla-3.2.4.md](../../rmf/2026/rmf/reglas/regla-3.2.4.md) |

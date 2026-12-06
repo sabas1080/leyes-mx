@@ -90,18 +90,23 @@ export function lineasAmpliacion(amp) {
 }
 
 /** Líneas de las reglas de la RMF encontradas, con su aviso. Vacío si no hay. */
-export function lineasReglas(reglas) {
+export function lineasReglas(reglas, avisoRmf = AVISO_RMF()) {
   if (!reglas?.length) return [];
   const l = ["Reglas de la RMF (para citar, lee la regla completa con obtener_regla):"];
   reglas.forEach((r, i) => {
-    l.push(`${i + 1}. ${r.ley} regla ${r.regla} | ${r.titulo ?? ""} | vigencia ${r.anio_vigencia} | DOF ${r.publicacion_dof ?? "sin dato"}${r.estatus === "derogado" ? " [derogada]" : ""}${r.relacionado_por_glosario ? " [glosario]" : ""}`);
+    const marcas = [];
+    if (r.modificada_por) marcas.push(`[modificada: ${r.modificada_por}]`);
+    if (r.estatus_vigente === "derogada" || r.estatus === "derogado") marcas.push("[derogada]");
+    if (r.adicionada_por) marcas.push(`[adicionada: ${r.adicionada_por}]`);
+    if (r.relacionado_por_glosario) marcas.push("[glosario]");
+    l.push(`${i + 1}. ${r.ley} regla ${r.regla} | ${r.titulo ?? ""} | vigencia ${r.anio_vigencia} | DOF ${r.publicacion_dof ?? "sin dato"}${marcas.length ? " " + marcas.join(" ") : ""}`);
     l.push(`   ${r.fragmento}`);
   });
-  l.push(`AVISO: ${AVISO_RMF}`);
+  l.push(`AVISO: ${avisoRmf}`);
   return l;
 }
 
-export function respuestaBusqueda(consulta, res, { incluirProyectos, anio, ampliacion = null, reglas = [] } = {}) {
+export function respuestaBusqueda(consulta, res, { incluirProyectos, anio, ampliacion = null, reglas = [], avisoRmf } = {}) {
   const amp = lineasAmpliacion(ampliacion);
   if (!res.length && !reglas.length) {
     return noEncontrado(`resultados para ${JSON.stringify(consulta)}`, "Antes de preguntar al usuario, prueba una vez más: si es un artículo conocido usa obtener_articulo; si no, reformula con los términos de la ley " +
@@ -115,7 +120,7 @@ export function respuestaBusqueda(consulta, res, { incluirProyectos, anio, ampli
     l.push(`${i + 1}. ${r.ley} art. ${r.articulo} | vigencia ${r.anio_vigencia} | última reforma DOF ${r.ultima_reforma_dof ?? "sin dato"}${marca}${r.relacionado_por_glosario ? " [glosario]" : ""}`);
     l.push(`   ${r.fragmento}`);
   });
-  if (reglas.length) l.push(...(res.length ? [""] : []), ...lineasReglas(reglas));
+  if (reglas.length) l.push(...(res.length ? [""] : []), ...lineasReglas(reglas, avisoRmf));
   l.push("", "Son fragmentos. Para citar, pide el artículo completo con obtener_articulo o la regla con obtener_regla.", AVISO_GENERAL);
   return l.join("\n");
 }
@@ -195,12 +200,34 @@ export function respuestaSubsidio(f) {
   return l.join("\n");
 }
 
-export function respuestaRegla(f, pagina = 1) {
-  const cab = [`${f.nombre_ley || f.ley} (${f.ley}), regla ${f.regla}`, `Título de la regla: ${f.titulo}`,
+const citaModificacion = (m) => `${m.resolucion} (DOF ${m.publicacion_dof})`;
+const NOTA_MODIFICACIONES = 'Las resoluciones de modificación sólo publican lo que cambia ("…" = sin cambio). Este texto no está consolidado: lee el original y cada modificación en orden.';
+
+export function respuestaRegla(f, pagina = 1, avisoRmf = AVISO_RMF()) {
+  const modificaciones = f.modificaciones ?? [];
+  const derogacion = modificaciones.findLast((m) => m.cambio === "derogacion");
+  const adicionada = modificaciones.some((m) => m.cambio === "adicion" && !m.alcance && m.ruta === f.ruta);
+  const cab = [];
+  if (derogacion) cab.push(`DEROGADA por la ${citaModificacion(derogacion)}`);
+  cab.push(`${f.nombre_ley || f.ley} (${f.ley}), regla ${f.regla}`, `Título de la regla: ${f.titulo}`,
     `Cita: ${f.ley} regla ${f.regla}, vigencia ${f.anio_vigencia}, publicada en el DOF ${f.publicacion_dof}`,
-    `Ubicación: ${f.ubicacion}`, `Estatus: ${f.estatus}`, `Fuente: ${f.fuente_url} (descargado ${f.fecha_descarga}; página ${f.pagina_pdf} del PDF)`];
+    `Ubicación: ${f.ubicacion}`, `Estatus: ${f.estatus_vigente ?? f.estatus}`,
+    `Fuente: ${f.fuente_url}${f.fecha_descarga ? ` (descargado ${f.fecha_descarga}; página ${f.pagina_pdf} del PDF)` : ` (página ${f.pagina_pdf} del PDF)`}`);
   if (f.estatus === "derogado") cab.push("AVISO: esta regla está derogada; no aplica salvo disposición transitoria.");
-  cab.push(f.modificaciones_aplicadas?.length ? `Modificaciones aplicadas: ${f.modificaciones_aplicadas.join("; ")}.` : `AVISO: ${AVISO_RMF}`);
+  if (f.modificaciones_aplicadas?.length) cab.push(`Modificaciones aplicadas: ${f.modificaciones_aplicadas.join("; ")}.`);
+  cab.push(`AVISO: ${avisoRmf}`);
+  const secciones = modificaciones.length ? [] : [f.texto];
+  if (modificaciones.length) {
+    for (const m of modificaciones) {
+      const marca = m.cambio === "derogacion" ? "DEROGADA" : m.cambio === "adicion" && !m.alcance ? "ADICIONADA" : "MODIFICADA";
+      cab.push(`${marca} por la ${citaModificacion(m)}: ${m.cambio}${m.alcance ? ` — ${m.alcance}` : ""}`);
+    }
+    cab.push(NOTA_MODIFICACIONES);
+    if (!adicionada) secciones.push(`## Texto original\n\n${f.texto}`);
+    for (const m of modificaciones) {
+      secciones.push(`## Texto publicado en la ${citaModificacion(m)}\n\n${m.texto}`);
+    }
+  }
   const cola = [];
   if (f.fundamento) cola.push(`Fundamento (tal como lo imprime la RMF): ${f.fundamento}`);
   const refs = Object.entries(f.referencias_leyes || {}).map(([l, a]) => `${l} ${a.join(", ")}`);
@@ -208,7 +235,7 @@ export function respuestaRegla(f, pagina = 1) {
     cola.push(`Remite a: ${[...refs, ...(f.referencias_reglas?.length ? [`RMF ${f.referencias_reglas.join(", ")}`] : [])].join("; ")}. ` +
       "Léelo con obtener_articulo (leyes) u obtener_regla (reglas) antes de afirmar algo apoyado en esas remisiones.");
   }
-  return conPaginas(cab.join("\n"), f.texto, pagina, `obtener_regla(regla="${f.regla}"`, cola.join("\n"));
+  return conPaginas(cab.join("\n"), secciones.join("\n\n"), pagina, `obtener_regla(regla="${f.regla}", anio=${f.anio_vigencia}`, cola.join("\n"));
 }
 
 export function respuestaTemas(info) {

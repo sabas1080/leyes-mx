@@ -4,7 +4,7 @@ Establecimiento permanente, tratados, regímenes fiscales preferentes y precios 
 
 Palabras: residentes en el extranjero, establecimiento permanente, tratados para evitar la doble tributación, régimen fiscal preferente, regímenes fiscales preferentes, partes relacionadas, precios de transferencia, impuestos pagados en el extranjero.
 
-323 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+325 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -109,6 +109,7 @@ Palabras: residentes en el extranjero, establecimiento permanente, tratados para
 | RMF | regla 12.2.9 | 7 | encabezado, texto | [regla-12.2.9.md](../../rmf/2026/rmf/reglas/regla-12.2.9.md) |
 | RMF | regla 2.1.33 | 7 | encabezado, texto | [regla-2.1.33.md](../../rmf/2026/rmf/reglas/regla-2.1.33.md) |
 | RMF | regla 2.1.34 | 7 | encabezado, texto | [regla-2.1.34.md](../../rmf/2026/rmf/reglas/regla-2.1.34.md) |
+| RMF | regla 2.1.52 (adicionada por la 4a RM) | 7 | encabezado, texto | [regla-2.1.52.md](../../rmf/2026/4rm/reglas/regla-2.1.52.md) |
 | RMF | regla 3.1.18 | 7 | encabezado, texto | [regla-3.1.18.md](../../rmf/2026/rmf/reglas/regla-3.1.18.md) |
 | RMF | regla 3.11.7 | 7 | encabezado, texto | [regla-3.11.7.md](../../rmf/2026/rmf/reglas/regla-3.11.7.md) |
 | RMF | regla 3.18.2 | 7 | encabezado, texto | [regla-3.18.2.md](../../rmf/2026/rmf/reglas/regla-3.18.2.md) |
@@ -250,6 +251,7 @@ Palabras: residentes en el extranjero, establecimiento permanente, tratados para
 | RMF | regla 2.19.10 | 3 | texto | [regla-2.19.10.md](../../rmf/2026/rmf/reglas/regla-2.19.10.md) |
 | RMF | regla 2.19.17 | 3 | texto | [regla-2.19.17.md](../../rmf/2026/rmf/reglas/regla-2.19.17.md) |
 | RMF | regla 3.21.2.2 | 3 | texto | [regla-3.21.2.2.md](../../rmf/2026/rmf/reglas/regla-3.21.2.2.md) |
+| RMF | regla 9.1.24 (adicionada por la 1a RM) | 3 | texto | [regla-9.1.24.md](../../rmf/2026/1rm/reglas/regla-9.1.24.md) |
 | CFF | 29-A | 2 | texto | [art-0029-A.md](../../leyes/2026/CFF/art-0029-A.md) |
 | LIF | 20 | 2 | texto | [art-0020.md](../../leyes/2026/LIF/art-0020.md) |
 | LISR | 103 | 2 | texto | [art-0103.md](../../leyes/2026/LISR/art-0103.md) |

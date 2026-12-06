@@ -4,7 +4,7 @@ Donatarias autorizadas, donativos deducibles y personas morales con fines no luc
 
 Palabras: donataria autorizada, donatarias, donativo, organizaciones civiles, personas morales con fines no lucrativos, remanente distribuible.
 
-100 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+101 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -57,6 +57,7 @@ Palabras: donataria autorizada, donatarias, donativo, organizaciones civiles, pe
 | LISR | 82-bis | 9 | encabezado, texto | [art-0082-bis.md](../../leyes/2026/LISR/art-0082-bis.md) |
 | LISR | 86 | 9 | encabezado, texto | [art-0086.md](../../leyes/2026/LISR/art-0086.md) |
 | RLISR | 130 | 9 | encabezado, texto | [art-0130.md](../../leyes/2026/RLISR/art-0130.md) |
+| RMF | regla 3.10.1.26 (adicionada por la 4a RM) | 9 | encabezado, texto | [regla-3.10.1.26.md](../../rmf/2026/4rm/reglas/regla-3.10.1.26.md) |
 | RLISR | 129 | 8 | encabezado, texto | [art-0129.md](../../leyes/2026/RLISR/art-0129.md) |
 | RLISR | 140 | 8 | encabezado, texto | [art-0140.md](../../leyes/2026/RLISR/art-0140.md) |
 | RMF | regla 9.1.13 | 8 | encabezado, texto | [regla-9.1.13.md](../../rmf/2026/rmf/reglas/regla-9.1.13.md) |

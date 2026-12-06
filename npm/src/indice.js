@@ -232,7 +232,14 @@ export class IndiceReglas extends IndiceLexico {
         yield { fm: { ...fm, articulo: fm.regla, _encabezado: clave, _texto: texto }, texto: `${clave}\n${texto}`, ruta };
       }
     } });
-    this.docs.forEach((d) => { d.texto = d.fm._texto; d.titulo = d.fm.titulo ?? null; d.ubicacion = d.fm.ubicacion ?? null; d.publicacion = d.fm.publicacion_dof ?? null; delete d.fm; });
+    this.docs.forEach((d) => {
+      d.texto = d.fm._texto;
+      d.titulo = d.fm.titulo ?? null;
+      d.ubicacion = d.fm.ubicacion ?? null;
+      d.publicacion = d.fm.publicacion_dof ?? null;
+      if (d.fm.adicionada_por) d.adicionada_por = d.fm.adicionada_por;
+      delete d.fm;
+    });
   }
 
   /**
@@ -299,6 +306,7 @@ export class IndiceReglas extends IndiceLexico {
       const x = this.docs[d];
       const o = { ley: x.ley, regla: x.articulo, titulo: x.titulo, ubicacion: x.ubicacion, anio_vigencia: x.anio, publicacion_dof: x.publicacion, estatus: x.estatus,
         fragmento: fragmento(x.texto, [consulta, ...agregados].join(" "), 220, toks), ruta: x.ruta, relevancia: Math.round(score * 100) / 100 };
+      if (x.adicionada_por) o.adicionada_por = x.adicionada_por;
       if (marcados.has(d)) o.relacionado_por_glosario = true;
       return o;
     });
@@ -315,7 +323,15 @@ export function buscarTodo(almacen, { leyes, reglas }, consulta, { ley = null, a
     const amp = glosario ? glosario.expandir(consulta) : null;
     if (amp?.entradas.length) ampliacion = amp;
     const anios = almacen.aniosReglas();
-    if (anios.length) encontradas = reglas().buscarReglas(consulta, { anio: anio ?? Math.max(...anios), limite: soloRmf ? limite : Math.min(limite, 5), ampliacion: amp });
+    if (anios.length) {
+      encontradas = reglas().buscarReglas(consulta, { anio: anio ?? Math.max(...anios), limite: soloRmf ? limite : Math.min(limite, 5), ampliacion: amp });
+      for (const regla of encontradas) {
+        const cambios = almacen.modificacionesDe(regla.regla, { anio: regla.anio_vigencia, sigla: regla.ley });
+        if (cambios.some((m) => m.cambio === "derogacion")) regla.estatus_vigente = "derogada";
+        const ultima = cambios.findLast((m) => m.cambio === "reforma" || (m.cambio === "adicion" && m.alcance));
+        if (ultima) regla.modificada_por = ultima.resolucion;
+      }
+    }
   }
   return { resultados: r.resultados, reglas: encontradas, ampliacion };
 }

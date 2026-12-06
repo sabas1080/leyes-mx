@@ -455,7 +455,7 @@ async function cmdBuscar({ pos, op }) {
     out(`${x.ley} art. ${x.articulo} | vigencia ${x.anio_vigencia} | última reforma DOF ${x.ultima_reforma_dof}${marca}`);
     out(`   ${x.fragmento}`);
   }
-  if (reglas.length) out((r.length ? "\n" : "") + lineasReglas(reglas).join("\n"));
+  if (reglas.length) out((r.length ? "\n" : "") + lineasReglas(reglas, a.avisoRmf(reglas[0].anio_vigencia)).join("\n"));
   return 0;
 }
 

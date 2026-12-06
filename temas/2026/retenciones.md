@@ -4,7 +4,7 @@ Obligación de retener y enterar contribuciones y constancias de retenciones.
 
 Palabras: retención, retenciones, retenedor, constancia de retenciones.
 
-211 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+214 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -13,6 +13,7 @@ Palabras: retención, retenciones, retenedor, constancia de retenciones.
 | LISR | 166 | 15 | texto | [art-0166.md](../../leyes/2026/LISR/art-0166.md) |
 | RMF | regla 2.7.6.3 | 14 | encabezado, texto | [regla-2.7.6.3.md](../../rmf/2026/rmf/reglas/regla-2.7.6.3.md) |
 | RMF | regla 2.7.6.4 | 14 | encabezado, texto | [regla-2.7.6.4.md](../../rmf/2026/rmf/reglas/regla-2.7.6.4.md) |
+| RMF | regla 3.5.23 (adicionada por la 1a RM) | 14 | encabezado, texto | [regla-3.5.23.md](../../rmf/2026/1rm/reglas/regla-3.5.23.md) |
 | RMF | regla 2.7.5.7 | 13 | encabezado, texto | [regla-2.7.5.7.md](../../rmf/2026/rmf/reglas/regla-2.7.5.7.md) |
 | LISR | 96 | 12 | texto | [art-0096.md](../../leyes/2026/LISR/art-0096.md) |
 | RIPAED | 44 | 12 | encabezado, texto | [art-0044.md](../../leyes/2026/RIPAED/art-0044.md) |
@@ -34,6 +35,7 @@ Palabras: retención, retenciones, retenedor, constancia de retenciones.
 | RMF | regla 3.5.4 | 9 | encabezado, texto | [regla-3.5.4.md](../../rmf/2026/rmf/reglas/regla-3.5.4.md) |
 | RMF | regla 3.9.16 | 9 | encabezado, texto | [regla-3.9.16.md](../../rmf/2026/rmf/reglas/regla-3.9.16.md) |
 | RMF | regla 3.9.6 | 9 | encabezado, texto | [regla-3.9.6.md](../../rmf/2026/rmf/reglas/regla-3.9.6.md) |
+| RMF | regla 9.1.23 (adicionada por la 1a RM) | 9 | encabezado, texto | [regla-9.1.23.md](../../rmf/2026/1rm/reglas/regla-9.1.23.md) |
 | CFF | 57 | 8 | texto | [art-0057.md](../../leyes/2026/CFF/art-0057.md) |
 | LISR | 113-A | 8 | texto | [art-0113-A.md](../../leyes/2026/LISR/art-0113-A.md) |
 | LISR | 161 | 8 | texto | [art-0161.md](../../leyes/2026/LISR/art-0161.md) |
@@ -76,6 +78,7 @@ Palabras: retención, retenciones, retenedor, constancia de retenciones.
 | RMF | regla 3.21.3.2 | 7 | encabezado | [regla-3.21.3.2.md](../../rmf/2026/rmf/reglas/regla-3.21.3.2.md) |
 | RMF | regla 3.5.3 | 7 | encabezado | [regla-3.5.3.md](../../rmf/2026/rmf/reglas/regla-3.5.3.md) |
 | RMF | regla 3.5.5 | 7 | encabezado | [regla-3.5.5.md](../../rmf/2026/rmf/reglas/regla-3.5.5.md) |
+| RMF | regla 9.1.24 (adicionada por la 1a RM) | 7 | encabezado, texto | [regla-9.1.24.md](../../rmf/2026/1rm/reglas/regla-9.1.24.md) |
 | RIPAED | 46 | 6 | encabezado, texto | [art-0046.md](../../leyes/2026/RIPAED/art-0046.md) |
 | RIPAED | 48 | 6 | encabezado, texto | [art-0048.md](../../leyes/2026/RIPAED/art-0048.md) |
 | RMF | regla 12.1.7 | 6 | encabezado | [regla-12.1.7.md](../../rmf/2026/rmf/reglas/regla-12.1.7.md) |

@@ -15,7 +15,7 @@ const INSTRUCCIONES = [
   "Las tarifas de ISR (mensual, anual, por periodos) se obtienen con obtener_tarifa (Anexo 8 de la RMF), nunca de la tabla de los arts. 96 y 152 de la LISR ni de memoria: esas cifras se actualizan cada año.",
   "Respeta las líneas ADVERTENCIA. Un proyecto de reforma (por ejemplo la de 2027) NO es ley vigente hasta su publicación en el DOF: no lo presentes como vigente y, si lo mencionas, dilo y da la fecha de estado_reforma.",
   "Si la herramienta no encuentra lo pedido, dilo con claridad (\"no verificado\") y PREGUNTA al usuario si desea que lo busques en internet. Nunca busques en internet por tu cuenta sin su permiso; si lo autoriza, usa solo fuentes oficiales (DOF, SAT, Cámara de Diputados) y aclara que ese dato no proviene de la base verificada.",
-  "Las reglas de la Resolución Miscelánea Fiscal 2026 se encuentran con buscar (salen en su propia lista; ley=\"RMF\" busca solo en ellas) y se leen con obtener_regla: es el texto original del DOF del 28-12-2025, SIN las resoluciones de modificación de 2026, y la herramienta lo advierte. El subsidio para el empleo (decreto del DOF 01-05-2024 y su reforma del 31-12-2025, con la UMA de 2025 y 2026 que publica el INEGI) se consulta con obtener_subsidio_empleo; no lo calcules de memoria. La base no incluye otros anexos de la RMF (salvo el Anexo 8), jurisprudencia, criterios del SAT, el valor de la UMA de otros años ni la jurisprudencia o los criterios del IMSS: de eso no hay dato local.",
+  "Las reglas de la Resolución Miscelánea Fiscal 2026 se encuentran con buscar (salen en su propia lista; ley=\"RMF\" busca solo en ellas) y se leen con obtener_regla: la herramienta muestra el texto de origen y los cambios publicados en cada resolución de modificación cargada, con su fecha del DOF. Lee todos los fragmentos en orden, cita la fecha del DOF de la resolución que publicó el pasaje y comprueba si la regla fue derogada. El subsidio para el empleo (decreto del DOF 01-05-2024 y su reforma del 31-12-2025, con la UMA de 2025 y 2026 que publica el INEGI) se consulta con obtener_subsidio_empleo; no lo calcules de memoria. La base no incluye otros anexos de la RMF (salvo el Anexo 8), jurisprudencia, criterios del SAT, el valor de la UMA de otros años ni la jurisprudencia o los criterios del IMSS: de eso no hay dato local.",
 ].join(" ");
 
 /**
@@ -92,7 +92,8 @@ export function crearServidor(almacen = null) {
     const proy = !!incluir_proyectos;
     const { resultados, reglas, ampliacion } = buscarTodo(a, { leyes: () => indice(proy), reglas: reglasIdx }, consulta, { ley: ley ?? null, anio: anio ?? null, incluirProyectos: proy,
       limite: limite ?? 10, glosario: glosario === false ? null : a.glosario() });
-    return texto(respuestaBusqueda(consulta, resultados, { incluirProyectos: proy, ampliacion, reglas }), { structuredContent: { resultados, reglas, ampliacion: ampliacion
+    const avisoRmf = reglas.length ? a.avisoRmf(reglas[0].anio_vigencia) : undefined;
+    return texto(respuestaBusqueda(consulta, resultados, { incluirProyectos: proy, ampliacion, reglas, avisoRmf }), { structuredContent: { resultados, reglas, ampliacion: ampliacion
       ? { agregados: ampliacion.agregados, sustituidos: ampliacion.quitar, entradas: ampliacion.entradas.map((e) => ({ id: e.id, articulos: e.articulos, reglas: e.reglas })) } : null } });
   }));
 
@@ -175,7 +176,7 @@ export function crearServidor(almacen = null) {
 
   server.registerTool("obtener_regla", {
     title: "Obtener regla de la Resolución Miscelánea Fiscal",
-    description: "Muestra lo que dice una regla de la RMF 2026 (por ejemplo 2.7.1.1, 3.17.2, 11.1.1) con su título, ubicación, fundamento y las leyes y reglas a las que remite. Úsala cuando el usuario cite una regla de la miscelánea o cuando un artículo o el fundamento de otra regla remita a ella. OJO: es el texto original publicado el 28-12-2025, sin las resoluciones de modificación de 2026; la respuesta lo advierte y debes repetirlo. Si no sabes el número, usa buscar (ley=\"RMF\") o temas.",
+    description: "Muestra lo que dice una regla de la RMF 2026 (por ejemplo 2.7.1.1, 3.17.2, 11.1.1) con su título, ubicación, fundamento y las leyes y reglas a las que remite. Úsala cuando el usuario cite una regla de la miscelánea o cuando un artículo o el fundamento de otra regla remita a ella. Devuelve el texto de origen y el fragmento de cada resolución de modificación cargada con su fecha del DOF. Indica las derogaciones y las adiciones completas. Lee las modificaciones en orden antes de citar. Si no sabes el número, usa buscar (ley=\"RMF\") o temas.",
     inputSchema: {
       regla: z.string().describe("Número de regla, por ejemplo \"2.7.1.1\" o \"3.17.2\""),
       anio: z.number().int().optional().describe(anioDesc),
@@ -191,10 +192,13 @@ export function crearServidor(almacen = null) {
       return texto(noEncontrado(`la regla ${regla} de la RMF`, hay ? "Esa regla no existe en la RMF 2026 de la base." : "Estos datos no traen las reglas de la RMF: ejecuta npx leyes-mx actualizar."),
         { structuredContent: { encontrado: false, regla: String(regla) } });
     }
-    const r = respuestaRegla(f, pagina ?? 1);
+    const r = respuestaRegla(f, pagina ?? 1, a.avisoRmf(f.anio_vigencia));
     if (r.error) return error(r.texto);
     return texto(r.texto, { structuredContent: { encontrado: true, ley: f.ley, regla: f.regla, titulo: f.titulo, anio_vigencia: f.anio_vigencia, estatus: f.estatus,
-      modificaciones_aplicadas: f.modificaciones_aplicadas, pagina: r.pagina, paginas: r.total, referencias_leyes: f.referencias_leyes, referencias_reglas: f.referencias_reglas } });
+      modificaciones_aplicadas: f.modificaciones_aplicadas,
+      modificaciones: f.modificaciones?.map(({ texto, ...meta }) => meta), estatus_vigente: f.estatus_vigente,
+      origen: f.origen, derogada_desde: f.derogada_desde,
+      pagina: r.pagina, paginas: r.total, referencias_leyes: f.referencias_leyes, referencias_reglas: f.referencias_reglas } });
   }));
 
   server.registerTool("temas", {

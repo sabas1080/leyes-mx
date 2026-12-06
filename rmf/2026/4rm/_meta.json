@@ -1,0 +1,51 @@
+{
+  "sigla": "4RM",
+  "tipo": "modificacion",
+  "nombre_oficial": "Cuarta Resolución de Modificaciones a la Resolución Miscelánea Fiscal para 2026",
+  "modifica": "RMF",
+  "numero": 4,
+  "publicacion_dof": "2026-10-30",
+  "fuente_url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/4aRM_RMF2026_DOF-30102026.pdf",
+  "archivo": "4aRM.pdf",
+  "sha256_pdf": "339e9e594f95991668e67303f81062da6bc3e33c589b1674cc1561771b0cf35f",
+  "reglas_reformadas": [
+    "2.1.6",
+    "2.2.5",
+    "2.5.20",
+    "2.8.1.6",
+    "2.14.5",
+    "2.14.11",
+    "5.2.23",
+    "8.5",
+    "8.6",
+    "8.7",
+    "11.4.1",
+    "11.4.2",
+    "11.4.3",
+    "11.4.4",
+    "11.4.5",
+    "11.4.6",
+    "11.4.7",
+    "11.4.8",
+    "11.4.9",
+    "11.4.10"
+  ],
+  "reglas_adicionadas": [
+    "2.1.52",
+    "2.2.5",
+    "2.5.25",
+    "2.7.1.49",
+    "2.7.1.50",
+    "2.7.1.51",
+    "3.10.1.26",
+    "5.2.23",
+    "11.7.3"
+  ],
+  "reglas_derogadas": [
+    "2.7.1.27"
+  ],
+  "otros_cambios": [
+    "el Glosario, Título 11, Capítulo 11.4.",
+    "el Capítulo 11.4."
+  ]
+}

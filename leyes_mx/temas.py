@@ -98,20 +98,29 @@ def documentos(raiz, anio):
                 continue
             docs.append({"ley": sigla, "id": str(fm["articulo"]), "tipo": "articulo", "archivo": f.relative_to(raiz).as_posix(),
                          "encabezado": fm.get("ubicacion", ""), "texto": store._texto_articulo(cuerpo), "citas": []})
-    rb = raiz / "rmf" / str(anio)
-    if rb.is_dir():
-        for meta in sorted(rb.glob("*/_meta.json")):
-            d = meta.parent
-            if not (d / "reglas").is_dir():
+    resoluciones = [(m.parent, json.loads(m.read_text(encoding="utf-8")))
+                    for m in sorted((raiz / "rmf" / str(anio)).glob("*/_meta.json"))]
+    originales = [(d, meta) for d, meta in resoluciones if meta.get("tipo") != "modificacion"]
+    modificaciones = sorted(((d, meta) for d, meta in resoluciones if meta.get("tipo") == "modificacion"),
+                            key=lambda par: (par[1]["publicacion_dof"], par[1]["numero"]))
+    vistas = set()
+    for d, meta in originales + modificaciones:
+        es_modificacion = meta.get("tipo") == "modificacion"
+        for f in sorted((d / "reglas").glob("regla-*.md")):
+            fm, cuerpo = store.parse_front_matter(f.read_text(encoding="utf-8"))
+            sigla = meta["modifica"] if es_modificacion else fm.get("ley", meta["sigla"])
+            clave = (sigla.upper(), fm["regla"])
+            if es_modificacion and (fm.get("cambio") != "adicion" or fm.get("alcance") != "" or clave in vistas):
                 continue
-            sigla = json.loads(meta.read_text(encoding="utf-8"))["sigla"]
-            for f in sorted((d / "reglas").glob("regla-*.md")):
-                fm, cuerpo = store.parse_front_matter(f.read_text(encoding="utf-8"))
-                if fm.get("estatus") == "derogado":
-                    continue
-                docs.append({"ley": sigla, "id": fm["regla"], "tipo": "regla", "archivo": f"rmf/{anio}/{d.name}/reglas/{f.name}",
-                             "encabezado": f"{fm.get('titulo', '')}. {fm.get('ubicacion', '')}",
-                             "texto": cuerpo.split("\n## Fundamento", 1)[0], "citas": sorted(fm.get("referencias_leyes", {}))})
+            vistas.add(clave)
+            if fm.get("estatus") == "derogado":
+                continue
+            doc = {"ley": sigla, "id": fm["regla"], "tipo": "regla", "archivo": f.relative_to(raiz).as_posix(),
+                   "encabezado": f"{fm.get('titulo', '')}. {fm.get('ubicacion', '')}",
+                   "texto": cuerpo.split("\n## Fundamento", 1)[0], "citas": sorted(fm.get("referencias_leyes", {}))}
+            if es_modificacion:
+                doc["adicionada_por"] = fm.get("resolucion") or f"{meta['numero']}a RM"
+            docs.append(doc)
     return docs
 
 
@@ -166,7 +175,7 @@ def fuentes(raiz, anio):
         res[sigla] = versiones.capa(raiz, sigla, anio).meta.get("sha256_pdf")
     for m in sorted((raiz / "rmf" / str(anio)).glob("*/_meta.json")):
         meta = json.loads(m.read_text(encoding="utf-8"))
-        if "reglas_extraidas" in meta:
+        if meta.get("tipo") != "modificacion" and "reglas_extraidas" in meta:
             res[meta["sigla"]] = meta.get("sha256_pdf")
     return res
 
@@ -182,6 +191,8 @@ def construir(raiz, anio):
     por_tema, cobertura = etiquetar(docs, voc)
     nombres = {t["id"]: t for t in voc["temas"]}
     salida = {}
+    arch = {(d["ley"], d["id"]): d["archivo"] for d in docs}
+    adiciones = {(d["ley"], d["id"]): d["adicionada_por"] for d in docs if "adicionada_por" in d}
     indice = {
         "esquema": ESQUEMA, "anio": anio,
         "vocabulario_sha256": sha256_bytes(ruta_voc.read_bytes()),
@@ -189,7 +200,9 @@ def construir(raiz, anio):
         "documentos": len(docs),
         "cobertura": {k: {"documentos": v[0], "con_tema": v[1]} for k, v in sorted(cobertura.items())},
         "temas": {t["id"]: {"nombre": t["nombre"], "documentos": len(por_tema.get(t["id"], [])),
-                            "entradas": [[e[0], e[1], e[3], "".join(x[0] for x in e[4])] for e in sorted(por_tema.get(t["id"], []), key=lambda e: (e[0], e[1]))]}
+                            "entradas": [[ley, did, punt, "".join(x[0] for x in donde),
+                                          *([adiciones[(ley, did)]] if (ley, did) in adiciones else [])]
+                                         for ley, did, _tipo, punt, donde in sorted(por_tema.get(t["id"], []), key=lambda e: (e[0], e[1]))]}
                   for t in voc["temas"]},
     }
     # "".join(x[0]): e=encabezado, t=texto, f=fundamento (compacto: el índice es grande)
@@ -209,10 +222,10 @@ def construir(raiz, anio):
               f"Palabras: {', '.join(t.get('palabras', [])) or '(solo por citas)'}." + (f" Reglas cuyo fundamento cita: {', '.join(t['citas'])}." if t.get("citas") else ""),
               "", f"{len(ents)} documentos, de mayor a menor puntaje (encabezado, texto, fundamento).\n",
               "| Ley | Artículo o regla | Puntaje | Dónde | Archivo |", "|---|---|---|---|---|"]
-        arch = {(d["ley"], d["id"]): d["archivo"] for d in docs}
         for ley, did, tipo, punt, donde in ents:
             a = arch[(ley, did)]
-            md.append(f"| {ley} | {'regla ' if tipo == 'regla' else ''}{did} | {punt} | {', '.join(donde)} | [{a.split('/')[-1]}](../../{a}) |")
+            origen = f" (adicionada por la {adiciones[(ley, did)]})" if (ley, did) in adiciones else ""
+            md.append(f"| {ley} | {'regla ' if tipo == 'regla' else ''}{did}{origen} | {punt} | {', '.join(donde)} | [{a.split('/')[-1]}](../../{a}) |")
         salida[f"temas/{anio}/{t['id']}.md"] = ("\n".join(md) + "\n").encode("utf-8")
     return salida
 

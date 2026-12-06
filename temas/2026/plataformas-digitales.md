@@ -4,7 +4,7 @@ Personas que enajenan bienes o prestan servicios mediante plataformas, y servici
 
 Palabras: plataformas tecnológicas, plataformas digitales, servicios digitales, intermediarios digitales.
 
-94 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
+95 documentos, de mayor a menor puntaje (encabezado, texto, fundamento).
 
 | Ley | Artículo o regla | Puntaje | Dónde | Archivo |
 |---|---|---|---|---|
@@ -62,6 +62,7 @@ Palabras: plataformas tecnológicas, plataformas digitales, servicios digitales,
 | LFT | 291-J | 8 | encabezado, texto | [art-0291-J.md](../../leyes/2026/LFT/art-0291-J.md) |
 | LFT | 291-S | 8 | encabezado, texto | [art-0291-S.md](../../leyes/2026/LFT/art-0291-S.md) |
 | LISR | 113-A | 8 | encabezado, texto | [art-0113-A.md](../../leyes/2026/LISR/art-0113-A.md) |
+| RMF | regla 9.1.24 (adicionada por la 1a RM) | 8 | encabezado, texto | [regla-9.1.24.md](../../rmf/2026/1rm/reglas/regla-9.1.24.md) |
 | LFT | 291-I | 7 | encabezado, texto | [art-0291-I.md](../../leyes/2026/LFT/art-0291-I.md) |
 | LFT | 291-L | 7 | encabezado, texto | [art-0291-L.md](../../leyes/2026/LFT/art-0291-L.md) |
 | LIVA | 18-H | 7 | encabezado, texto | [art-0018-H.md](../../leyes/2026/LIVA/art-0018-H.md) |

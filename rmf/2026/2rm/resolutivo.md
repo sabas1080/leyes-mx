@@ -1,0 +1,1 @@
+PRIMERO. Se reforma la regla 9.4.4., segundo párrafo y se adicionan las reglas 9.4.4., tercer y cuarto párrafos, pasando los actuales a ser quinto y sexto, respectivamente; y 11.7.3., fracciones XIV a la XXVI de la Resolución Miscelánea Fiscal para 2026, para quedar de la siguiente manera:
