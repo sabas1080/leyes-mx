@@ -274,6 +274,50 @@
       "publicacion_dof": "2025-12-28",
       "archivo": "RMF.pdf",
       "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/RMF_2026-DOF-28122025.pdf"
+    },
+    {
+      "sigla": "1RM",
+      "tipo": "modificacion",
+      "modifica": "RMF",
+      "numero": 1,
+      "carpeta": "1rm",
+      "nombre": "Primera Resolución de Modificaciones a la Resolución Miscelánea Fiscal para 2026",
+      "publicacion_dof": "2026-07-09",
+      "archivo": "1aRM.pdf",
+      "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/1aRM_RMF2026.pdf"
+    },
+    {
+      "sigla": "2RM",
+      "tipo": "modificacion",
+      "modifica": "RMF",
+      "numero": 2,
+      "carpeta": "2rm",
+      "nombre": "Segunda Resolución de Modificaciones a la Resolución Miscelánea Fiscal para 2026",
+      "publicacion_dof": "2026-10-01",
+      "archivo": "2aRM.pdf",
+      "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/2aRM_RMF2026_01102026.pdf"
+    },
+    {
+      "sigla": "3RM",
+      "tipo": "modificacion",
+      "modifica": "RMF",
+      "numero": 3,
+      "carpeta": "3rm",
+      "nombre": "Tercera Resolución de Modificaciones a la Resolución Miscelánea Fiscal para 2026",
+      "publicacion_dof": "2026-10-02",
+      "archivo": "3aRM.pdf",
+      "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/3aRM_RMF2026_DOF_02102026.pdf"
+    },
+    {
+      "sigla": "4RM",
+      "tipo": "modificacion",
+      "modifica": "RMF",
+      "numero": 4,
+      "carpeta": "4rm",
+      "nombre": "Cuarta Resolución de Modificaciones a la Resolución Miscelánea Fiscal para 2026",
+      "publicacion_dof": "2026-10-30",
+      "archivo": "4aRM.pdf",
+      "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/4aRM_RMF2026_DOF-30102026.pdf"
     }
   ],
   "_comentario_rmf": "Resoluciones de la RMF (una regla por archivo, ver docs/rmf.md). Solo el texto publicado en el DOF; sin versiones anticipadas ni compiladas. Las resoluciones de modificación se agregan aquí, una por una."
