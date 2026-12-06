@@ -2,13 +2,18 @@ name: Actualizar leyes
 
 on:
   schedule:
-    - cron: "0 14 1 * *"   # día 1 de cada mes, 14:00 UTC
+    - cron: "0 14 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
         description: "Solo reportar, sin abrir PR ni issues"
         type: boolean
         default: true
+      fecha:
+        description: "Fecha SIDOF DD-MM-AAAA (vacío usa hoy UTC)"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -25,15 +30,34 @@ jobs:
           python-version: "3.12"
       - name: Instalar pdftotext
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
-      - name: Revisar reformas
+      - name: Resolver opciones de ejecución
+        id: opciones
+        env:
+          DRY_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          FECHA_INPUT: ${{ inputs.fecha }}
+        run: |
+          if [ "$DRY_INPUT" = "true" ]; then
+            echo "dry=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dry=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$FECHA_INPUT" ]; then FECHA="$FECHA_INPUT"; else FECHA="$(date -u +%d-%m-%Y)"; fi
+          python3 - "$FECHA" <<'PY'
+          from datetime import datetime
+          import sys
+          datetime.strptime(sys.argv[1], "%d-%m-%Y")
+          PY
+          echo "fecha=$FECHA" >> "$GITHUB_OUTPUT"
+      - name: Revisar reformas de la Cámara
         id: rev
         env:
-          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          DRY: ${{ steps.opciones.outputs.dry }}
         run: |
           set +e
           if [ "$DRY" = "true" ]; then FLAG="--dry-run"; else FLAG="--aplicar"; fi
           python3 scripts/revisar_reformas.py $FLAG --json --resumen-md resumen.md > informe.json
-          echo "rc=$?" >> "$GITHUB_OUTPUT"
+          RC=$?
+          echo "rc=$RC" >> "$GITHUB_OUTPUT"
           cat resumen.md || true
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
@@ -41,11 +65,12 @@ jobs:
           print("promover=" + str(any(f.get("promover_2027") for f in d["informe"])).lower())
           print("anexo=" + str(any(f.get("estado") == "anexo_modificado" for f in d["informe"])).lower())
           PY
+          exit 0
       - name: Validar el árbol
-        if: steps.rev.outputs.rc == '1' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        if: steps.rev.outputs.rc == '1' && steps.opciones.outputs.dry == 'false'
         run: python3 scripts/validar.py
       - name: Abrir PR con los cambios
-        if: steps.rev.outputs.rc == '1' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        if: steps.rev.outputs.rc == '1' && steps.opciones.outputs.dry == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -58,32 +83,84 @@ jobs:
           git commit -m "Actualiza leyes por reforma publicada en el DOF"
           git push origin "$RAMA"
           gh pr create --title "Actualiza leyes por reforma publicada en el DOF" --body-file resumen.md
-      - name: Abrir issue si falló la descarga o la validación
-        if: steps.rev.outputs.rc == '2' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+      - name: Revisar publicaciones del DOF
+        id: dof
+        env:
+          FECHA: ${{ steps.opciones.outputs.fecha }}
+        run: |
+          set +e
+          python3 scripts/revisar_dof.py --fecha "$FECHA" --json > dof.json
+          RC=$?
+          echo "rc=$RC" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Abrir issues de publicaciones del DOF
+        if: steps.dof.outputs.rc == '1' && steps.opciones.outputs.dry == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          { echo "La revisión mensual falló (descarga o validación). Detalle:"; echo; cat resumen.md; echo; echo '```json'; cat informe.json; echo '```'; } > issue.md
-          gh issue create --title "Falló la revisión mensual de reformas" --body-file issue.md
-      - name: Abrir issue de promoción de la reforma 2027
-        if: steps.rev.outputs.promover == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+          gh label create dof --color 1D76DB --description "Publicación del Diario Oficial de la Federación" || true
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+          for nota in json.loads(Path("dof.json").read_text()):
+              codigo = str(nota["codNota"])
+              fecha = nota["fecha"]
+              titulo = f"DOF {fecha}: {nota['titulo'].strip().rstrip('.')} [codNota {codigo}]"
+              salida = subprocess.check_output(
+                  ["gh", "issue", "list", "--state", "open", "--label", "dof", "--json", "title"], text=True)
+              abiertos = json.loads(salida)
+              if any(f"[codNota {codigo}]" in issue["title"] for issue in abiertos):
+                  print(f"Issue existente para codNota {codigo}")
+                  continue
+              cuerpo = (f"Publicación detectada en SIDOF el {fecha}.\n\nNota: {nota['titulo']}\n\n"
+                        f"Liga: {nota['url']}\n\nCoincidencias: {', '.join(nota['coincide_con'])}\n\n"
+                        f"Identificador SIDOF: {codigo}")
+              Path("issue-dof.md").write_text(cuerpo)
+              subprocess.run(["gh", "issue", "create", "--title", titulo, "--label", "dof",
+                              "--body-file", "issue-dof.md"], check=True)
+          PY
+      - name: Reportar error al consultar SIDOF
+        if: steps.dof.outputs.rc == '2' && steps.opciones.outputs.dry == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          {
-            echo "Una ley vigilada cambió de fecha de última reforma en el PDF de la Cámara. Seguir docs/publicar-reforma.md. Resumen:"
-            echo
-            cat resumen.md
-          } > promover.md
-          gh issue create --title "Reforma publicada, promover a leyes/2027" --body-file promover.md
-      - name: Abrir issue si cambió el PDF del Anexo 8 de la RMF
-        if: steps.rev.outputs.anexo == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+          gh label create revision --color B60205 --description "Error en revisión automática" || true
+          Titulo="Falló la consulta diaria del DOF"
+          EXISTE="$(gh issue list --state open --label revision --json title --jq '[.[] | select(.title == "Falló la consulta diaria del DOF")] | length')"
+          if [ "$EXISTE" = "0" ]; then gh issue create --title "$Titulo" --label revision --body "No fue posible consultar SIDOF para ${{ steps.opciones.outputs.fecha }}."; fi
+      - name: Revisar minisitio del SAT
+        id: sat
+        run: |
+          set +e
+          python3 scripts/revisar_sat.py --json > sat.json
+          RC=$?
+          echo "rc=$RC" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Abrir issue por nuevas ligas del SAT
+        if: steps.sat.outputs.rc == '1' && steps.opciones.outputs.dry == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          {
-            echo "El PDF del Anexo 8 de la RMF que vigila rmf/2026/anexo-8/ cambió en el SAT. Revisar y correr scripts/extraer_anexo8.py (no se regenera solo). Resumen:"
-            echo
-            cat resumen.md
-          } > anexo.md
-          gh issue create --title "Cambió el Anexo 8 de la RMF" --body-file anexo.md
+          gh label create sat --color FBCA04 --description "Publicación nueva en el minisitio de la RMF" || true
+          EXISTE="$(gh issue list --state open --label sat --json title --jq '[.[] | select(.title == "SAT: publicación nueva en el minisitio de la RMF")] | length')"
+          if [ "$EXISTE" = "0" ]; then
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+          datos = json.loads(Path("sat.json").read_text())
+          lineas = ["Ligas PDF nuevas detectadas en el minisitio de la RMF:", ""]
+          lineas += [f"- {item['texto']}: {item['url']}" for item in datos["nuevas"]]
+          Path("issue-sat.md").write_text("\n".join(lineas) + "\n")
+          PY
+            gh issue create --title "SAT: publicación nueva en el minisitio de la RMF" --label sat --body-file issue-sat.md
+          fi
+      - name: Reportar error al consultar el SAT
+        if: steps.sat.outputs.rc == '2' && steps.opciones.outputs.dry == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create revision --color B60205 --description "Error en revisión automática" || true
+          Titulo="Falló la consulta al minisitio del SAT"
+          EXISTE="$(gh issue list --state open --label revision --json title --jq '[.[] | select(.title == "Falló la consulta al minisitio del SAT")] | length')"
+          if [ "$EXISTE" = "0" ]; then gh issue create --title "$Titulo" --label revision --body "No fue posible consultar el minisitio del SAT."; fi
