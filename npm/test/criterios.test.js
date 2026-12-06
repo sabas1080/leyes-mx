@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Almacen } from "../src/almacen.js";
 import { crearServidor } from "../src/servidor.js";
+import { REPO } from "./ayuda.js";
 
 function arbol(t) {
   const raiz = mkdtempSync(join(tmpdir(), "leyes-mx-criterios-"));
@@ -116,4 +117,79 @@ test("buscar lista criterios aparte y obtener_regla no los devuelve", async (t) 
   assert.ok(reforma.structuredContent.criterios.some((f) => f.clave === "59/ISR/IVA/N"));
   const regla = await llamar("obtener_regla", { regla: "60/ISR/N" });
   assert.equal(regla.isError, true);
+});
+
+function criterioReal(nombre, carpetas, comprobar) {
+  const faltante = carpetas.find((carpeta) => !existsSync(join(REPO, "rmf", "2026", carpeta, "_meta.json")));
+  test(`Datos reales: ${nombre}`, { skip: faltante ? `Faltan los datos de ${faltante}` : false }, async (t) => {
+    const llamar = await cliente(t, new Almacen(REPO));
+    await comprobar(async (clave, opciones = {}) => {
+      const r = await llamar("obtener_criterio", { clave, anio: 2026, ...opciones });
+      assert.equal(r.structuredContent?.encontrado, true, r.content[0].text);
+      assert.equal(r.structuredContent.texto, r.content[0].text);
+      return r.structuredContent;
+    });
+  });
+}
+
+criterioReal("2/ISR/N devuelve el original con su cita", ["anexo-7"], async (obtener) => {
+  const f = await obtener("2/ISR/N");
+  assert.equal(f.clave, "2/ISR/N");
+  assert.equal(f.estatus_vigente, "vigente");
+  assert.equal(f.origen, "Anexo 7");
+  assert.match(f.titulo, /^Beneficios de los tratados para evitar la doble tributación/);
+  assert.match(f.texto, /RMF 2026, Anexo 7, criterio 2\/ISR\/N \(DOF 2026-01-09\)/);
+  assert.match(f.texto, /## Texto del Anexo/);
+});
+
+criterioReal("60/ISR/N se adicionó en la primera modificación", ["anexo-7", "anexo-7-m1"], async (obtener) => {
+  const f = await obtener("60/ISR/N");
+  assert.equal(f.clave, "60/ISR/N");
+  assert.equal(f.origen, "adicionado por la 1a modificación al Anexo 7");
+  assert.equal(f.publicacion_dof, "2026-10-02");
+  assert.deepEqual(f.modificaciones.map(({ cambio, numero, publicacion_dof }) => [cambio, numero, publicacion_dof]), [
+    ["adicion", 1, "2026-10-02"],
+  ]);
+  assert.match(f.texto, /## Texto publicado en la 1a modificación al Anexo 7/);
+});
+
+criterioReal("43/ISR/PI incluye el original y la reforma", ["anexo-3", "anexo-3-m1"], async (obtener) => {
+  const f = await obtener("43/ISR/PI");
+  assert.equal(f.clave, "43/ISR/PI");
+  assert.equal(f.origen, "Anexo 3");
+  assert.equal(f.publicacion_dof, "2026-01-09");
+  assert.deepEqual(f.modificaciones.map(({ cambio, numero, publicacion_dof }) => [cambio, numero, publicacion_dof]), [
+    ["reforma", 1, "2026-07-17"],
+  ]);
+  const [, original, reforma] = f.texto.split(/## Texto (?:del Anexo|publicado en la 1a modificación al Anexo 3)/);
+  assert.match(original, /El artículo 1o\., fracción I/);
+  assert.match(reforma, /NOM-035-STPS-2018/);
+});
+
+criterioReal("7/CFF/N permite seleccionar el homónimo derogado", ["anexo-7"], async (obtener) => {
+  const vigente = await obtener("7/CFF/N");
+  assert.equal(vigente.estatus_vigente, "vigente");
+  assert.match(vigente.titulo, /^Aplicación de las cantidades pagadas en devoluciones/);
+  const derogado = await obtener("7/CFF/N", { derogado: true });
+  assert.equal(derogado.estatus_vigente, "derogado");
+  assert.match(derogado.titulo, /^Actualización de contribuciones, aprovechamientos y compensación de saldos a favor/);
+  assert.deepEqual(vigente.homonimo_derogado, { titulo: derogado.titulo });
+  assert.match(derogado.texto, /^DEROGADO /);
+});
+
+criterioReal("1/LIF/N sólo existe en derogados", ["anexo-7"], async (obtener) => {
+  const f = await obtener("1/LIF/N");
+  assert.equal(f.estatus_vigente, "derogado");
+  assert.equal(f.homonimo_derogado, undefined);
+  assert.match(f.titulo, /^Créditos fiscales previamente cubiertos e impugnados/);
+  assert.match(f.texto, /^DEROGADO /);
+});
+
+criterioReal("59/isr/iva/n normaliza una clave compuesta y conserva la reforma", ["anexo-7", "anexo-7-m2"], async (obtener) => {
+  const f = await obtener("59/isr/iva/n");
+  assert.equal(f.clave, "59/ISR/IVA/N");
+  assert.equal(f.anexo, 7);
+  assert.deepEqual(f.modificaciones.map(({ cambio, numero, publicacion_dof }) => [cambio, numero, publicacion_dof]), [
+    ["reforma", 2, "2026-11-06"],
+  ]);
 });
