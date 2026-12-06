@@ -176,9 +176,13 @@ test("listar_leyes, estado_reforma y obtener_transitorios", async () => {
   assert.match(n, /NO VERIFICADO/);
 });
 
-test("un proyecto nunca sale como vigente en obtener_articulo por defecto", async () => {
-  const r = await c.callTool({ name: "obtener_articulo", arguments: { ley: "LISR", articulo: "78-E", anio: 2027 } });
-  assert.match(txt(r), /NO VERIFICADO/);
+test("LISR 78-E sólo se obtiene como ley a partir de 2027", async () => {
+  const obtener = (anio) => c.callTool({ name: "obtener_articulo", arguments: { ley: "LISR", articulo: "78-E", anio } });
+  assert.match(txt(await obtener(2026)), /NO VERIFICADO/);
+  const r = await obtener(2027);
+  assert.equal(r.structuredContent.encontrado, true);
+  assert.equal(r.structuredContent.anio_vigencia, 2027);
+  assert.equal(r.structuredContent.estatus, "vigente");
 });
 
 test("obtener_tarifa: la mensual 2026 sale del Anexo 8 con las cifras del PDF", async () => {
