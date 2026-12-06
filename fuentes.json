@@ -320,5 +320,27 @@
       "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/4aRM_RMF2026_DOF-30102026.pdf"
     }
   ],
-  "_comentario_rmf": "Resoluciones de la RMF (una regla por archivo, ver docs/rmf.md). Solo el texto publicado en el DOF; sin versiones anticipadas ni compiladas. Las resoluciones de modificación se agregan aquí, una por una."
+  "_comentario_rmf": "Resoluciones de la RMF (una regla por archivo, ver docs/rmf.md). Solo el texto publicado en el DOF; sin versiones anticipadas ni compiladas. Las resoluciones de modificación se agregan aquí, una por una.",
+  "criterios": [
+    {
+      "sigla": "A7",
+      "tipo": "anexo",
+      "anexo": 7,
+      "carpeta": "anexo-7",
+      "nombre": "Anexo 7 de la RMF para 2026. Compilación de criterios normativos fiscales",
+      "publicacion_dof": "2026-01-09",
+      "archivo": "Anexo7.pdf",
+      "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo_7_RMF2026-09012026.pdf"
+    },
+    {
+      "sigla": "A3",
+      "tipo": "anexo",
+      "anexo": 3,
+      "carpeta": "anexo-3",
+      "nombre": "Anexo 3 de la RMF para 2026. Compilación de criterios sobre prácticas fiscales indebidas",
+      "publicacion_dof": "2026-01-09",
+      "archivo": "Anexo3.pdf",
+      "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo_3_RMF2026-09012026.pdf"
+    }
+  ]
 }

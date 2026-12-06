@@ -1,0 +1,183 @@
+# Anexo 7 de la RMF para 2026. Compilación de criterios normativos fiscales
+
+DOF 2026-01-09
+
+## Vigentes
+
+- [1/CFF/N](criterios/criterio-1-CFF-N.md) Crédito fiscal. Es firme cuando han transcurrido los términos legales para su impugnación, exista desistimiento a este o su resolución ya no admita medio de defensa alguno.
+- [2/CFF/N](criterios/criterio-2-CFF-N.md) Normas sustantivas. Reúnen esta característica las aplicables para determinar la pérdida fiscal.
+- [3/CFF/N](criterios/criterio-3-CFF-N.md) Principios de contabilidad generalmente aceptados y normas de información financiera. Su aplicación.
+- [4/CFF/N](criterios/criterio-4-CFF-N.md) Momento en que se lleva a cabo la fusión, para efectos de la presentación del aviso de cancelación en el RFC por fusión de sociedades.
+- [5/CFF/N](criterios/criterio-5-CFF-N.md) Regalías por el uso o goce temporal de derechos de autor sobre obras literarias, artísticas o científicas. Los pagos que se realicen en virtud de cualquier acto jurídico que tenga por objeto la distribución de una obra tienen dicho carácter.
+- [6/CFF/N](criterios/criterio-6-CFF-N.md) Pesca deportiva. Los servicios turísticos que prestan las embarcaciones se consideran actividades comerciales.
+- [7/CFF/N](criterios/criterio-7-CFF-N.md) Aplicación de las cantidades pagadas en devoluciones en cantidades menores a la cantidad solicitada.
+- [8/CFF/N](criterios/criterio-8-CFF-N.md) Medidas de apremio. Es necesario agotarlas en estricto orden, antes de proceder penalmente por los delitos de desobediencia o resistencia a un mandato de autoridad.
+- [9/CFF/N](criterios/criterio-9-CFF-N.md) Visitas domiciliarias para verificar el cumplimiento de obligaciones fiscales. No se requiere que se levanten actas parciales y acta final.
+- [10/CFF/N](criterios/criterio-10-CFF-N.md) Discrepancia fiscal. El resultado de la comprobación se dará a conocer mediante oficio y, en su caso, en la última acta parcial o complementaria.
+- [11/CFF/N](criterios/criterio-11-CFF-N.md) Garantía del interés fiscal. Están relevadas de otorgarla las instituciones que conforman el Sistema Bancario Mexicano.
+- [12/CFF/N](criterios/criterio-12-CFF-N.md) Suspensión del plazo de caducidad cuando se hacen valer medios de defensa.
+- [13/CFF/N](criterios/criterio-13-CFF-N.md) Caducidad de las facultades de la autoridad fiscal. La suspensión del plazo con motivo de la interposición de algún recurso administrativo o juicio, debe considerarse independiente del plazo de diez años.
+- [14/CFF/N](criterios/criterio-14-CFF-N.md) Infracciones. Aplicación de las multas establecidas en el CFF.
+- [15/CFF/N](criterios/criterio-15-CFF-N.md) Declaración de nulidad lisa y llana o la revocación de la resolución correspondiente no desvirtúa el cumplimiento espontáneo.
+- [16/CFF/N](criterios/criterio-16-CFF-N.md) Imposición de multas. Determinación de la multa aplicable por la omisión en el entero de diversas contribuciones y en la presentación de declaraciones.
+- [17/CFF/N](criterios/criterio-17-CFF-N.md) Supuestos de infracción relacionados con la obligación de presentar la información correspondiente sobre el pago, retención, acreditamiento y traslado del IVA en las operaciones con proveedores.
+- [18/CFF/N](criterios/criterio-18-CFF-N.md) Recursos administrativos. Formulario múltiple de pago, cartas invitación o citatorio. No son resoluciones que afecten el interés jurídico de los contribuyentes.
+- [19/CFF/N](criterios/criterio-19-CFF-N.md) Remoción del depositario. El recurso de revocación es improcedente.
+- [20/CFF/N](criterios/criterio-20-CFF-N.md) Notificación por correo certificado. Para su validez debe estarse a lo señalado en la Ley del Servicio Postal Mexicano.
+- [21/CFF/N](criterios/criterio-21-CFF-N.md) Notificación en los términos del artículo 134, fracción I del CFF. Establece tres medios alternativos entre sí.
+- [22/CFF/N](criterios/criterio-22-CFF-N.md) Embargo en la vía administrativa. No es necesario volver a embargar el bien.
+- [23/CFF/N](criterios/criterio-23-CFF-N.md) Suspensión del plazo de caducidad derivado de la interposición de un recurso administrativo o juicio.
+- [24/CFF/N](criterios/criterio-24-CFF-N.md) Contribuciones retenidas. Cuando el retenedor, no la efectúe y asuma el adeudo o las pague, podrá obtener los beneficios legales propios de los contribuyentes.
+- [25/CFF/N](criterios/criterio-25-CFF-N.md) Devoluciones indebidas, al tener su origen en una contribución, conservan la naturaleza jurídica de esta.
+- [26/CFF/N](criterios/criterio-26-CFF-N.md) Definiciones de saldo a favor y pago de lo indebido.
+- [27/CFF/N](criterios/criterio-27-CFF-N.md) Acuerdo Conclusivo. Concepto de calificación de hechos u omisiones.
+- [28/CFF/N](criterios/criterio-28-CFF-N.md) Responsabilidad penal de plataformas de servicios digitales y sus titulares.
+- [1/ISR/N](criterios/criterio-1-ISR-N.md) Establecimiento permanente. Los ejemplos que pueden considerarse constitutivos de establecimiento permanente deben analizarse de conformidad con las características esenciales de dicho concepto.
+- [2/ISR/N](criterios/criterio-2-ISR-N.md) Beneficios de los tratados para evitar la doble tributación. Es necesario el cumplimiento de las disposiciones de procedimiento para su aplicación.
+- [3/ISR/N](criterios/criterio-3-ISR-N.md) Beneficios del tratado para evitar la doble tributación entre México y Barbados. Interpretación de los textos en español e inglés.
+- [4/ISR/N](criterios/criterio-4-ISR-N.md) Orden en que se efectuará el acreditamiento del ISR pagado en el extranjero.
+- [5/ISR/N](criterios/criterio-5-ISR-N.md) Acreditamiento del ISR pagado en el extranjero. Los contribuyentes sólo podrán acreditar el excedente cuando el procedimiento amistoso concluya con un acuerdo y lo acepten.
+- [6/ISR/N](criterios/criterio-6-ISR-N.md) Devolución de cantidades realizada por la autoridad fiscal. Si se pagan intereses los mismos deben acumularse para efectos del ISR.
+- [7/ISR/N](criterios/criterio-7-ISR-N.md) Ganancia en la enajenación de certificados bursátiles fiduciarios, colocados entre el gran público inversionista. Se debe considerar interés.
+- [8/ISR/N](criterios/criterio-8-ISR-N.md) ISR por dividendos o utilidades. Casos en los cuales las personas morales no deberán calcular el impuesto por los montos que se consideran dividendos o utilidades distribuidos.
+- [9/ISR/N](criterios/criterio-9-ISR-N.md) ISR por dividendos o utilidades. Orden en el que se efectuará su acreditamiento.
+- [10/ISR/N](criterios/criterio-10-ISR-N.md) Declaración del ejercicio del ISR. La fiduciaria no está obligada a presentarla por las actividades realizadas a través de un fideicomiso.
+- [11/ISR/N](criterios/criterio-11-ISR-N.md) Determinación del reparto adicional de participación de utilidades a los trabajadores de las empresas. Las autoridades fiscales no están obligadas a verificar la existencia de relación laboral alguna.
+- [12/ISR/N](criterios/criterio-12-ISR-N.md) Ingresos acumulables por la prestación del servicio de emisión de vales o monederos electrónicos.
+- [13/ISR/N](criterios/criterio-13-ISR-N.md) Autorización para enajenar acciones a costo fiscal. No se actualiza el supuesto para otorgarla tratándose de aquéllas que no tengan costo promedio por acción.
+- [14/ISR/N](criterios/criterio-14-ISR-N.md) Envases de bebidas embotelladas. Supuestos en los que se deben considerar activo fijo o mercancía.
+- [15/ISR/N](criterios/criterio-15-ISR-N.md) Deducción de pérdidas por caso fortuito o fuerza mayor.
+- [16/ISR/N](criterios/criterio-16-ISR-N.md) Intereses devengados. Supuesto en el que se acredita el requisito de la deducibilidad.
+- [17/ISR/N](criterios/criterio-17-ISR-N.md) Actos u operaciones prohibidos por la Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita. La realización de dichos actos u operaciones implica la no deducción de las erogaciones relacionadas con aquéllos.
+- [18/ISR/N](criterios/criterio-18-ISR-N.md) Personas morales que concentren sus transacciones de tesorería. Excepción al requisito de deducibilidad previsto para la procedencia del acreditamiento del IVA.
+- [19/ISR/N](criterios/criterio-19-ISR-N.md) Pérdidas por créditos incobrables. Notoria imposibilidad práctica de cobro.
+- [20/ISR/N](criterios/criterio-20-ISR-N.md) Intereses no se consideran cantidades pagadas por concepto de ISR a cargo de terceros.
+- [21/ISR/N](criterios/criterio-21-ISR-N.md) Dádivas a servidores públicos. No son deducibles para los efectos del ISR.
+- [22/ISR/N](criterios/criterio-22-ISR-N.md) Crédito comercial. No es deducible el sobreprecio que paga el contribuyente por la adquisición de un bien.
+- [23/ISR/N](criterios/criterio-23-ISR-N.md) Capitalización delgada. No es deducible la pérdida cambiaria, devengada por la fluctuación de la moneda extranjera, que derive del monto de las deudas que excedan del triple del capital de los contribuyentes y provengan de deudas contraídas con partes relacionadas en el extranjero.
+- [24/ISR/N](criterios/criterio-24-ISR-N.md) Deducciones del ISR. Los vehículos denominados pick up son camiones de carga.
+- [25/ISR/N](criterios/criterio-25-ISR-N.md) Cálculo del ajuste anual por inflación. No debe considerarse el IVA acreditable.
+- [26/ISR/N](criterios/criterio-26-ISR-N.md) Operaciones financieras derivadas de capital referenciadas al tipo de cambio de una divisa. El hecho de estar previstas en una disposición que regula la no retención por el pago de intereses no altera su naturaleza.
+- [27/ISR/N](criterios/criterio-27-ISR-N.md) Actualización de pérdidas fiscales. Factor aplicable.
+- [28/ISR/N](criterios/criterio-28-ISR-N.md) Aumento de la pérdida fiscal en declaraciones complementarias.
+- [29/ISR/N](criterios/criterio-29-ISR-N.md) Sociedades cooperativas de consumo. No están obligadas a pagar el ISR cuando enajenen bienes distintos de su activo fijo.
+- [30/ISR/N](criterios/criterio-30-ISR-N.md) Instituciones de enseñanza. Deben contar con reconocimiento de validez oficial de estudios para obtener la autorización para recibir donativos deducibles y considerarse personas morales con fines no lucrativos.
+- [31/ISR/N](criterios/criterio-31-ISR-N.md) Instituciones educativas autorizadas para recibir donativos deducibles. Las cuotas de inscripción y colegiaturas pagadas por sus alumnos se consideran cuotas de recuperación.
+- [32/ISR/N](criterios/criterio-32-ISR-N.md) Premios por asistencia y puntualidad. No son prestaciones de naturaleza análoga a la previsión social.
+- [33/ISR/N](criterios/criterio-33-ISR-N.md) Previsión Social. Cumplimiento del requisito de generalidad.
+- [34/ISR/N](criterios/criterio-34-ISR-N.md) Ingresos por enajenación de bienes inmuebles destinados a casa habitación.
+- [35/ISR/N](criterios/criterio-35-ISR-N.md) Propinas. Constituyen un ingreso para el trabajador.
+- [36/ISR/N](criterios/criterio-36-ISR-N.md) Subsidio para el empleo. Es factible recuperar vía devolución el remanente no acreditado.
+- [37/ISR/N](criterios/criterio-37-ISR-N.md) Acciones emitidas por sociedades extranjeras cotizadas en bolsas de valores concesionadas. Su enajenación está sujeta a la tasa del 10%.
+- [38/ISR/N](criterios/criterio-38-ISR-N.md) Dividendos o utilidades distribuidos. Acumulación a los demás ingresos por parte de las personas físicas.
+- [39/ISR/N](criterios/criterio-39-ISR-N.md) Dividendos o utilidades distribuidos pagados por una sociedad. Acumulación de los demás ingresos de las personas físicas.
+- [40/ISR/N](criterios/criterio-40-ISR-N.md) Dividendos o utilidades distribuidos. Momento de acumulación de los ingresos de las personas físicas.
+- [41/ISR/N](criterios/criterio-41-ISR-N.md) Devolución de saldos a favor a personas físicas. Acreditamiento del ISR pagado por la persona que distribuyó los dividendos.
+- [42/ISR/N](criterios/criterio-42-ISR-N.md) Préstamos a socios y accionistas. Se consideran dividendos.
+- [43/ISR/N](criterios/criterio-43-ISR-N.md) Distribución de dividendos. Monto del acreditamiento del ISR que tienen derecho de aplicar las personas físicas en la declaración del ejercicio, cuando reciban dividendos de persona moral dedicada exclusivamente a actividades agrícolas, ganaderas, pesqueras o silvícolas.
+- [44/ISR/N](criterios/criterio-44-ISR-N.md) Personas físicas. Ingresos percibidos por estímulos fiscales, se consideran percibidos en el momento que se incrementa el patrimonio.
+- [45/ISR/N](criterios/criterio-45-ISR-N.md) Operaciones financieras derivadas en las que se liquiden diferencias durante su vigencia. Se considera que existe un vencimiento en cada liquidación respecto del monto de la diferencia liquidada.
+- [46/ISR/N](criterios/criterio-46-ISR-N.md) Deducible del seguro de gastos médicos. No es una deducción personal.
+- [47/ISR/N](criterios/criterio-47-ISR-N.md) Ingresos por honorarios y en general por la prestación de un servicio profesional, para los efectos del Título V de la Ley del ISR.
+- [48/ISR/N](criterios/criterio-48-ISR-N.md) Operación de maquila para los efectos de la Ley del ISR. Alcance del concepto transformación.
+- [49/ISR/N](criterios/criterio-49-ISR-N.md) Operación de maquila para los efectos de la Ley del ISR. Mercancías con las que deben realizarse los procesos de transformación o reparación.
+- [50/ISR/N](criterios/criterio-50-ISR-N.md) Operación de maquila para los efectos del Decreto IMMEX. Porcentaje de la maquinaria y equipo que se utiliza.
+- [51/ISR/N](criterios/criterio-51-ISR-N.md) Actualización. No se considera ingreso acumulable para efectos del cálculo del ISR.
+- [52/ISR/IETU/N](criterios/criterio-52-ISR-IETU-N.md) Acreditamiento del ISR contra el IETU a solicitud del contribuyente, cuando existan resoluciones determinantes.
+- [53/ISR/N](criterios/criterio-53-ISR-N.md) Momento en que se considera percibido un dividendo o utilidad distribuido mediante la entrega de acciones de la misma persona moral para fines de la acumulación a los demás ingresos de las personas físicas y la aplicación del impuesto adicional del 10%.
+- [54/ISR/N](criterios/criterio-54-ISR-N.md) Gas de empaque. El utilizado en el servicio de transporte de gas natural tiene la naturaleza de activo fijo.
+- [55/ISR/N](criterios/criterio-55-ISR-N.md) Beneficios empresariales para los efectos de los tratados para evitar la doble tributación y su relación con el artículo 175, fracción VI de la Ley del ISR.
+- [56/ISR/N](criterios/criterio-56-ISR-N.md) Autorización. Requisitos para ser donataria autorizada.
+- [57/ISR/N](criterios/criterio-57-ISR-N.md) Donativos otorgados por Donatarias Autorizadas a organizaciones extranjeras.
+- [58/ISR/N](criterios/criterio-58-ISR-N.md) Beneficios del tratado para evitar la doble tributación entre México y Qatar. Interpretación de los textos en español e inglés.
+- [59/ISR/IVA/N](criterios/criterio-59-ISR-IVA-N.md) Plataformas digitales. Cumplimiento de obligaciones fiscales de personas físicas con actividades empresariales que presten servicios a través de Internet y de las plataformas tecnológicas, aplicaciones informáticas y similares.
+- [1/IVA/N](criterios/criterio-1-IVA-N.md) La contraprestación pagada con acciones o partes sociales por aportaciones en especie a sociedades mercantiles, se considera efectivamente cobrada con la entrega de las mismas.
+- [2/IVA/N](criterios/criterio-2-IVA-N.md) Indemnización por cheque no pagado. El monto de la misma no es objeto del IVA.
+- [3/IVA/N](criterios/criterio-3-IVA-N.md) Retenciones del IVA. No proceden por servicios prestados como actividad empresarial.
+- [4/IVA/N](criterios/criterio-4-IVA-N.md) Servicios de mensajería y paquetería. No se encuentran sujetos a la retención del IVA.
+- [5/IVA/N](criterios/criterio-5-IVA-N.md) Transmisión de deudas. Momento en que se considera efectivamente cobrada la contraprestación y pagado el impuesto.
+- [6/IVA/N](criterios/criterio-6-IVA-N.md) Enajenación de colmenas polinizadoras.
+- [7/IVA/N](criterios/criterio-7-IVA-N.md) Enajenación de pieles frescas.
+- [8/IVA/N](criterios/criterio-8-IVA-N.md) Medicinas de patente.
+- [9/IVA/N](criterios/criterio-9-IVA-N.md) Suministro de medicamentos como parte de los servicios de un hospital. Se debe considerar la tasa general del IVA.
+- [10/IVA/N](criterios/criterio-10-IVA-N.md) Productos destinados a la alimentación humana y animal.
+- [11/IVA/N](criterios/criterio-11-IVA-N.md) Suplementos alimenticios. No se consideran como productos destinados a la alimentación.
+- [12/IVA/N](criterios/criterio-12-IVA-N.md) Concepto de leche para efectos del IVA.
+- [13/IVA/N](criterios/criterio-13-IVA-N.md) Alimentos preparados.
+- [14/IVA/N](criterios/criterio-14-IVA-N.md) Alimentos preparados para su consumo en el lugar de su enajenación.
+- [15/IVA/N](criterios/criterio-15-IVA-N.md) Enajenación de refacciones para equipo agrícola.
+- [16/IVA/N](criterios/criterio-16-IVA-N.md) Equipos integrados a invernaderos hidropónicos.
+- [17/IVA/N](criterios/criterio-17-IVA-N.md) Libros contenidos en medios electrónicos, táctiles o auditivos. Tratamiento en materia de IVA.
+- [18/IVA/N](criterios/criterio-18-IVA-N.md) Cargos entre líneas aéreas.
+- [19/IVA/N](criterios/criterio-19-IVA-N.md) Prestación de servicios a sociedades dedicadas a actividades agrícolas y ganaderas.
+- [20/IVA/N](criterios/criterio-20-IVA-N.md) Prestación de servicios en invernaderos hidropónicos. Aplicación de la tasa del 0%.
+- [21/IVA/N](criterios/criterio-21-IVA-N.md) IVA en importaciones que realice la Federación, los Estados, los Municipios, así como sus organismos descentralizados y las instituciones públicas de seguridad social.
+- [22/IVA/N](criterios/criterio-22-IVA-N.md) Cálculo de la proporción de acreditamiento cuando se realicen actividades exentas a título gratuito.
+- [23/IVA/N](criterios/criterio-23-IVA-N.md) Saldos a favor del IVA. El remanente de un saldo a favor, si este último previamente se acreditó contra un pago posterior a la declaración en la que se determinó, debe seguirse acreditando hasta agotarlo.
+- [24/IVA/N](criterios/criterio-24-IVA-N.md) Reembolsos o reintegros en especie. Constituyen enajenación.
+- [25/IVA/N](criterios/criterio-25-IVA-N.md) Enajenación de piedra, arena y tierra. No son bienes inmuebles.
+- [26/IVA/N](criterios/criterio-26-IVA-N.md) Enajenación de casa habitación. La disposición que establece que no se pagará el IVA no abarca a servicios parciales en su construcción.
+- [27/IVA/N](criterios/criterio-27-IVA-N.md) Exención. Comisiones por el otorgamiento de créditos hipotecarios para vivienda.
+- [28/IVA/N](criterios/criterio-28-IVA-N.md) Intereses moratorios.
+- [29/IVA/N](criterios/criterio-29-IVA-N.md) Intereses en financiamientos de actos gravados a la tasa del 0% o exentos.
+- [30/IVA/N](criterios/criterio-30-IVA-N.md) Propinas. No forman parte de la base gravable del IVA.
+- [31/IVA/N](criterios/criterio-31-IVA-N.md) IVA. Base del impuesto por la prestación del servicio de emisión de vales y monederos electrónicos.
+- [32/IVA/N](criterios/criterio-32-IVA-N.md) IVA. Está exenta la importación de mercancías gravadas a la tasa del 0%.
+- [33/IVA/N](criterios/criterio-33-IVA-N.md) Disposición aplicable para determinar las importaciones de oro por las cuales no se pagará IVA.
+- [34/IVA/N](criterios/criterio-34-IVA-N.md) Pago y acreditamiento del IVA por importaciones, cuando las actividades del importador estén gravadas a la tasa del 0%.
+- [35/IVA/N](criterios/criterio-35-IVA-N.md) Tasa del 0% del IVA. Resulta aplicable y no se pagará el IEPS, cuando las mercancías nacionales sean destinadas al régimen de depósito fiscal para su exposición y venta en las tiendas denominadas “Duty Free”.
+- [36/IVA/N](criterios/criterio-36-IVA-N.md) Seguros. Vehículos de residentes en el extranjero que ingresan temporalmente al país.
+- [37/IVA/IEPS/N](criterios/criterio-37-IVA-IEPS-N.md) Impuestos trasladados. Cuando el contribuyente los pague sin haber realizado el cargo o cobro correspondiente al sujeto económico, podrá obtener beneficios legales sin las exclusiones aplicables a dichos impuestos.
+- [38/IVA/N](criterios/criterio-38-IVA-N.md) Enajenación de sal tasa aplicable en IVA.
+- [39/IVA/N](criterios/criterio-39-IVA-N.md) Rollos de película o acolchados plásticos. No son herbicidas ni plaguicidas.
+- [40/IVA/N](criterios/criterio-40-IVA-N.md) Servicios Digitales. Definición de servicios de intermediación para los efectos de lo dispuesto en el artículo 18-B, fracción II de la Ley del IVA.
+- [1/IEPS/N](criterios/criterio-1-IEPS-N.md) Enajenaciones subsecuentes de alcohol o alcohol desnaturalizado. Las personas que las efectúan, son contribuyentes del IEPS.
+- [2/IEPS/N](criterios/criterio-2-IEPS-N.md) Plaguicidas. Acreditamiento de la categoría de peligro de toxicidad aguda de los plaguicidas.
+- [3/IEPS/N](criterios/criterio-3-IEPS-N.md) Base gravable del IEPS. No debe ser considerado el derecho de trámite aduanero exento.
+- [4/IEPS/N](criterios/criterio-4-IEPS-N.md) Concepto de leche para efectos del IEPS.
+- [5/IEPS/N](criterios/criterio-5-IEPS-N.md) Productos lácteos y productos lácteos combinados. Están afectos al IEPS aplicable a bebidas saborizadas cuando en su proceso de elaboración se disuelvan azúcares o edulcorantes en agua.
+- [6/IEPS/N](criterios/criterio-6-IEPS-N.md) Preparaciones alimenticias que requieren un proceso adicional para su consumo.
+- [7/IEPS/N](criterios/criterio-7-IEPS-N.md) Productos de confitería y helados cuyo insumo sea chicle o goma de mascar.
+- [8/IEPS/N](criterios/criterio-8-IEPS-N.md) Gelatina o grenetina de grado comestible. Su enajenación o importación está sujeta al pago del IEPS cuando contenga azúcares u otros edulcorantes con una densidad calórica de 275 kilocalorías o mayor por cada 100 gramos.
+- [9/IEPS/N](criterios/criterio-9-IEPS-N.md) Saldo a favor derivado del cálculo del IEPS conforme al artículo 2o., fracción I, incisos D) y H) de la Ley del IEPS. Sólo se puede compensar contra el impuesto establecido en el mismo artículo, fracción e incisos.
+- [1/LFD/N](criterios/criterio-1-LFD-N.md) Derechos. Cuando se solicite la certificación de legajos o expedientes, se deberá pagar el derecho que corresponda por cada hoja tamaño carta u oficio.
+- [2/LFD/N](criterios/criterio-2-LFD-N.md) Derechos por uso o goce de inmuebles federales. Casos en los que no aplica la exención.
+- [1/LISH/N](criterios/criterio-1-LISH-N.md) Devoluciones, descuentos y bonificaciones de periodos anteriores al 1 de enero de 2015. No son aplicables para los derechos previstos en el título tercero de la LISH para los asignatarios.
+- [2/LISH/N](criterios/criterio-2-LISH-N.md) Porcentajes de deducción para contratistas y asignatarios. Su aplicación no constituye una opción.
+- [3/LISH/N](criterios/criterio-3-LISH-N.md) Porcentajes de deducción para contratistas y asignatarios. No resultan aplicables para otro tipo de contribuyentes.
+- [4/LISH/N](criterios/criterio-4-LISH-N.md) Erogaciones necesarias para la exploración, extracción, transportación o entrega de hidrocarburos. Constituyen costos y gastos deducibles para la determinación del derecho por la utilidad compartida.
+- [5/LISH/N](criterios/criterio-5-LISH-N.md) Derecho de exploración de hidrocarburos. Deducibilidad para la determinación de la base del derecho por la utilidad compartida.
+- [6/LISH/N](criterios/criterio-6-LISH-N.md) Capitalización delgada. Su excepción sólo es aplicable para los asignatarios y contratistas a que se refiere la Ley de Hidrocarburos.
+- [7/LISH/N](criterios/criterio-7-LISH-N.md) Establecimiento permanente para los efectos de las actividades a que se refiere la Ley de Hidrocarburos.
+- [8/LISH/N](criterios/criterio-8-LISH-N.md) Registro de operaciones contables de asignatarios y contratistas. Debe utilizarse la moneda nacional o de registro.
+- [9/LISH/N](criterios/criterio-9-LISH-N.md) Enajenación de bienes de activo fijo utilizados en actividades petroleras. Tratamiento fiscal en materia del ISR.
+- [10/LISH/N](criterios/criterio-10-LISH-N.md) Transmisión al Estado de los activos generados o adquiridos al amparo de los Contratos de exploración y extracción. Tratamiento fiscal en materia del ISR.
+- [11/LISH/N](criterios/criterio-11-LISH-N.md) Aportaciones a los fideicomisos de inversión para fondear las operaciones de abandono en el área contractual. El monto equivalente a los intereses que se disminuyen para calcular las aportaciones trimestrales, constituye un ingreso acumulable para el contratista.
+- [12/LISH/N](criterios/criterio-12-LISH-N.md) Provisión de reserva de abandono. No es deducible para los efectos del ISR.
+- [13/LISH/N](criterios/criterio-13-LISH-N.md) Porcentajes de deducción para contratistas y asignatarios. Únicamente son aplicables para las inversiones destinadas a las actividades señaladas en los mismos.
+
+## Derogados
+
+- [7/CFF/N](criterios/derogados/criterio-7-CFF-N.md) Actualización de contribuciones, aprovechamientos y compensación de saldos a favor del contribuyente.
+- [9/CFF/N](criterios/derogados/criterio-9-CFF-N.md) Resolución de consultas relativas a la metodología utilizada en la determinación de los precios o montos de las contraprestaciones, en operaciones con partes relacionadas. Sujetos que pueden formularlas.
+- [4/ISR/N](criterios/derogados/criterio-4-ISR-N.md) Residencia fiscal. Formas de acreditarla.
+- [14/ISR/N](criterios/derogados/criterio-14-ISR-N.md) Ingresos acumulables de personas distintas a casas de cambio que se dedican a la compra y venta de divisas. Sólo debe tomarse en consideración la ganancia efectivamente percibida.
+- [15/ISR/N](criterios/derogados/criterio-15-ISR-N.md) Autorización para enajenar acciones a costo fiscal. La sociedad emisora de las acciones no requiere estar constituida en México.
+- [32/ISR/N](criterios/derogados/criterio-32-ISR-N.md) Personas morales que celebran operaciones con partes relacionadas residentes en México. Documentación e información comprobatoria que deben conservar.
+- [33/ISR/N](criterios/derogados/criterio-33-ISR-N.md) Personas morales. Concepto de partes relacionadas.
+- [34/ISR/N](criterios/derogados/criterio-34-ISR-N.md) Personas morales que celebran operaciones con partes relacionadas sin importar su residencia fiscal. Cumplimiento de obligaciones.
+- [35/ISR/N](criterios/derogados/criterio-35-ISR-N.md) Personas morales que celebran operaciones con partes relacionadas. Aplicación de las Guías de la OCDE.
+- [36/ISR/N](criterios/derogados/criterio-36-ISR-N.md) Utilidad fiscal neta del ejercicio. En su determinación no debe restarse al resultado fiscal del ejercicio la participación de los trabajadores en las utilidades de la empresa.
+- [45/ISR/N](criterios/derogados/criterio-45-ISR-N.md) Devolución de saldos a favor. No es requisito indispensable la presentación por parte del trabajador del escrito de aviso al patrón.
+- [57/ISR/N](criterios/derogados/criterio-57-ISR-N.md) Simulación de actos jurídicos en operaciones entre partes relacionadas. Puede determinarse para ingresos procedentes de fuente de riqueza en el país, de cualquier persona obligada al pago del impuesto.
+- [64/ISR/N](criterios/derogados/criterio-64-ISR-N.md) Intereses pagados a residentes en el extranjero por sociedades financieras de objeto múltiple en operaciones entre personas relacionadas, que deriven de préstamos u otros créditos.
+- [3/IVA/N](criterios/derogados/criterio-3-IVA-N.md) Traslado de impuesto a una tasa incorrecta.
+- [25/IVA/N](criterios/derogados/criterio-25-IVA-N.md) Compensación del IVA. Casos en que procede.
+- [30/IVA/N](criterios/derogados/criterio-30-IVA-N.md) Comisiones de agentes de seguros. No se ubican en el supuesto de exención del IVA las contraprestaciones a personas morales que no tengan el carácter de agentes de seguros.
+- [35/IVA/N](criterios/derogados/criterio-35-IVA-N.md) Impuesto por la importación de servicios prestados en territorio nacional por residentes en el extranjero. Se causa cuando se dé la prestación del servicio.
+- [41/IVA/N](criterios/derogados/criterio-41-IVA-N.md) En la enajenación de artículos puestos a bordo de aeronaves. Aplicación del Convenio sobre Transportes Aéreos entre el Gobierno de los Estados Unidos Mexicanos y el Gobierno de los Estados Unidos de América y otros equivalentes.
+- [45/IVA/N](criterios/derogados/criterio-45-IVA-N.md) Acreditamiento del IVA tratándose de contribuyentes que obtengan ingresos por actividades distintas de las establecidas en el artículo 1o. de la Ley del IVA.
+- [46/IVA/N](criterios/derogados/criterio-46-IVA-N.md) Retención del 6% al IVA a que se refiere la fracción IV del artículo 1o.-A de la Ley del IVA
+- [3/IEPS/N](criterios/derogados/criterio-3-IEPS-N.md) Todos los tipos de gasolina que se importen, pagan el IEPS aún la de 100 a 115 octanos, utilizada solamente para vehículos deportivos especiales de carreras.
+- [1/LIF/N](criterios/derogados/criterio-1-LIF-N.md) Créditos fiscales previamente cubiertos e impugnados.
+- [2/LISH/N](criterios/derogados/criterio-2-LISH-N.md) Contraprestaciones a favor de los contratistas en los contratos para la exploración y extracción de hidrocarburos. Momento de acumulación para los efectos del ISR.
