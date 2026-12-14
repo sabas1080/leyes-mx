@@ -2,6 +2,16 @@
 
 La consulta devuelve el artículo y, cuando corresponde, el texto de los protocolos que lo modifican en orden de publicación. Cada fragmento incluye su fecha y enlace al DOF. Revisa la publicación correspondiente al pasaje que vas a citar y las reglas de entrada en vigor y de efectos del protocolo. La respuesta muestra la fecha de revisión de la base y avisa cuando han pasado más de 365 días.
 
+## Búsqueda por tema
+
+`buscar` muestra hasta cinco coincidencias de convenios y protocolos en una lista propia (`structuredContent.tratados` en MCP). Para consultar solo esa lista usa `ley="TRATADOS"` o `ley="tratado"`. Se aceptan mayúsculas y minúsculas. Los tratados se consultan por documento, sin filtrar por año de vigencia.
+
+```sh
+npx leyes-mx buscar "dividendos establecimiento permanente" --ley TRATADOS
+```
+
+Cada resultado identifica el país, el documento, el artículo y la fecha del DOF. En el convenio, `modificado_por_protocolo` indica si hay cambios registrados. Nunca cites el fragmento. Lee el texto completo y sus modificaciones con `obtener_tratado` antes de citar.
+
 ## Consulta
 
 En el MCP usa `obtener_tratado` con `pais` y `articulo`. Los alias de país son `eua`, `Estados Unidos`, `usa` y `china`. Para leer un protocolo directamente, usa `documento: "protocolo-AAAA"` con el año de firma. Pasa el artículo romano para un protocolo modificatorio o `articulo: "protocolo"` para un protocolo integrante.

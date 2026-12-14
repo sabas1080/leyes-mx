@@ -84,3 +84,32 @@ test("datos reales de Estados Unidos y China a través del almacén y la CLI", (
   assert.equal(json.status, 0, json.stderr);
   assert.equal(JSON.parse(json.stdout).nota_dof, 4913266);
 });
+
+test("buscar en MCP distingue el convenio modificado y sus protocolos", async (t) => {
+  const servidor = crearServidor(arbolSintetico(t));
+  const cliente = new Client({ name: "buscar-tratados", version: "0" });
+  const [local, remoto] = InMemoryTransport.createLinkedPair();
+  t.after(async () => { await cliente.close(); await servidor.close(); });
+  await servidor.connect(remoto);
+  await cliente.connect(local);
+  const r = await cliente.callTool({ name: "buscar", arguments: { consulta: "sintético", ley: "TrAtAdO" } });
+  assert.match(r.content[0].text, /obtener_tratado/);
+  const { resultados, reglas, criterios, tratados } = r.structuredContent;
+  assert.deepEqual([resultados, reglas, criterios], [[], [], []]);
+  assert.equal(tratados.length, 3);
+  assert.equal(tratados.find((f) => f.documento === "convenio").modificado_por_protocolo, true);
+  assert.ok(tratados.some((f) => f.documento === "protocolo-2002" && f.articulo === "I"));
+});
+
+test("buscar en la CLI incluye dividendos del convenio con EUA y respeta el filtro", () => {
+  const consulta = ["buscar", "dividendos establecimiento permanente"];
+  const env = { LEYES_MX_DATOS: REPO };
+  const r = correr(consulta, env);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Tratados fiscales[\s\S]*México–Estados Unidos .*art\. 10 .*DIVIDENDOS .*modificado por protocolo/);
+  const solo = JSON.parse(correr([...consulta, "--ley", "TRATADOS", "--json"], env).stdout);
+  assert.ok(solo.length > 0 && solo.length <= 5);
+  assert.ok(solo.every((f) => f.tratado && f.fragmento && !f.ruta.endsWith("decreto.md")));
+  const leyes = JSON.parse(correr([...consulta, "--ley", "LISR", "--json"], env).stdout);
+  assert.ok(leyes.length && leyes.every((f) => f.ley === "LISR"));
+});
