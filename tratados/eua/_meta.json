@@ -1,0 +1,63 @@
+{
+  "pais": "eua",
+  "nombre_oficial": "Convenio entre el Gobierno de los Estados Unidos Mexicanos y el Gobierno de los Estados Unidos de América para evitar la doble imposición e impedir la evasión fiscal en materia de impuestos sobre la renta",
+  "firma": "1992-09-18",
+  "entrada_en_vigor": "1993-12-28",
+  "ultimo_articulo": 30,
+  "articulos_intercalados": [
+    "11-A"
+  ],
+  "documentos": [
+    {
+      "documento": "convenio",
+      "publicacion_dof": "1994-02-03",
+      "nota_dof": 4666376,
+      "fuente_url": "https://dof.gob.mx/nota_detalle.php?codigo=4666376&fecha=03/02/1994",
+      "protocolo_integrante": "protocolo-1992",
+      "sha256_fuente": "c72baa36d26c0022790dbb2724ca878be3be6c3e1e9f9ed4a28a0efdbdd19587"
+    },
+    {
+      "documento": "protocolo-1994",
+      "publicacion_dof": "1996-01-25",
+      "nota_dof": 4867439,
+      "fuente_url": "https://dof.gob.mx/nota_detalle.php?codigo=4867439&fecha=25/01/1996",
+      "firma": "1994-09-08",
+      "entrada_en_vigor": "1995-10-26",
+      "ultimo_articulo": 3,
+      "modificaciones": {
+        "I": [
+          "27"
+        ]
+      },
+      "sha256_fuente": "5588685c72342637d24f9d10aa1fa45f359cf833fafd924646c760a04226107e"
+    },
+    {
+      "documento": "protocolo-2002",
+      "publicacion_dof": "2003-07-22",
+      "nota_dof": 693084,
+      "fuente_url": "https://dof.gob.mx/nota_detalle.php?codigo=693084&fecha=22/07/2003",
+      "firma": "2002-11-26",
+      "entrada_en_vigor": "2003-07-03",
+      "ultimo_articulo": 7,
+      "modificaciones": {
+        "I": [
+          "1"
+        ],
+        "II": [
+          "10"
+        ],
+        "III": [
+          "11-A"
+        ],
+        "IV": [
+          "13"
+        ],
+        "V": [
+          "24"
+        ]
+      },
+      "sha256_fuente": "f5eb136de96b82a4e05126e7ffa9b4359b0500fa3b6d9d47173be16b28e4c1ba"
+    }
+  ],
+  "revisado_el": "2026-12-14"
+}
