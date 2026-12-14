@@ -467,6 +467,24 @@ export class Almacen {
     return derogado ? historico ?? fichas.find((f) => f.estatus_vigente === "derogado") ?? null : fichas[0] ?? null;
   }
 
+  *recorrerTratados() {
+    for (const pais of new Set(PAISES_TRATADOS.values())) {
+      const base = path.join(this.raiz, "tratados", pais);
+      if (!esDir(base)) continue;
+      for (const documento of fs.readdirSync(base)) {
+        if (!/^(convenio|protocolo-\d{4})$/.test(documento)) continue;
+        const dir = path.join(base, documento);
+        if (!esDir(dir)) continue;
+        for (const archivo of fs.readdirSync(dir)) {
+          const articulo = /^(?:art-)?([0-9A-Z-]+|protocolo)\.md$/.exec(archivo)?.[1];
+          if (!articulo || archivoTratado(articulo) !== archivo) continue;
+          const ficha = this.obtenerTratado(pais, articulo, { documento });
+          if (ficha) yield { ...ficha, articulo: ficha.articulo ?? "protocolo", ruta: path.join(dir, archivo) };
+        }
+      }
+    }
+  }
+
   /** Artículo de un convenio o protocolo y modificaciones publicadas en el DOF. */
   obtenerTratado(pais, articulo, { documento = "convenio" } = {}) {
     const id = PAISES_TRATADOS.get(String(pais).trim().toLowerCase());

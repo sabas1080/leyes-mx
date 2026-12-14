@@ -352,10 +352,39 @@ export class IndiceCriterios extends IndiceLexico {
   }
 }
 
-/** Sin filtro busca en leyes, reglas y criterios. "RMF" busca solo reglas; otra sigla, solo esa ley. */
-export function buscarTodo(almacen, { leyes, reglas, criterios = () => new IndiceCriterios(almacen) }, consulta, { ley = null, anio = null, incluirProyectos = false, limite = 10, glosario = null } = {}) {
+export class IndiceTratados extends IndiceLexico {
+  constructor(almacen) {
+    const fichas = [];
+    super({ raiz: almacen.raiz, *recorrer() {
+      for (const f of almacen.recorrerTratados()) {
+        const { pais, documento, articulo, titulo, publicacion_dof, ruta } = f;
+        fichas.push({ contenido: f.texto, tratado: f.nombre_oficial, pais, documento, articulo, titulo, publicacion_dof,
+          ...(documento === "convenio" ? { modificado_por_protocolo: f.modificaciones.length > 0 } : {}) });
+        const texto = [...Array(PESO_TITULO).fill(titulo), f.texto].join("\n");
+        yield { fm: { ley: pais, articulo }, texto, ruta };
+      }
+    } });
+    this.fichas = fichas;
+  }
+
+  buscarTratados(consulta, limite) {
+    const toks = tokensConsulta(consulta);
+    const todos = () => true;
+    let { lista } = this.puntuar(toks, "AND", todos);
+    if (!lista.length) lista = this.puntuar(toks, "OR", todos).lista;
+    return lista.slice(0, limite).map(([id, score]) => {
+      const { contenido, ...ficha } = this.fichas[id];
+      return { ...ficha, ruta: this.docs[id].ruta,
+        fragmento: fragmento(contenido, consulta), relevancia: Math.round(score * 100) / 100 };
+    });
+  }
+}
+
+
+export function buscarTodo(almacen, { leyes, reglas, criterios = () => new IndiceCriterios(almacen), tratados = () => new IndiceTratados(almacen) }, consulta, { ley = null, anio = null, incluirProyectos = false, limite = 10, glosario = null } = {}) {
   const soloRmf = String(ley ?? "").toUpperCase() === "RMF";
-  const r = soloRmf ? { resultados: [], ampliacion: null } : leyes().buscarConDetalle(consulta, { ley, anio, incluirProyectos, limite, anioDefecto: almacen.anioPorDefecto(ley), glosario });
+  const soloTratados = /^tratados?$/i.test(ley);
+  const r = soloRmf || soloTratados ? { resultados: [], ampliacion: null } : leyes().buscarConDetalle(consulta, { ley, anio, incluirProyectos, limite, anioDefecto: almacen.anioPorDefecto(ley), glosario });
   let encontradas = [];
   let ampliacion = r.ampliacion;
   if (soloRmf || !ley) {
@@ -374,5 +403,6 @@ export function buscarTodo(almacen, { leyes, reglas, criterios = () => new Indic
   }
   const anioCriterios = ley ? undefined : anio ?? almacen.aniosCriterios().at(-1);
   const criteriosEncontrados = anioCriterios === undefined ? [] : criterios().buscarCriterios(consulta, { anio: anioCriterios, limite: Math.min(limite, 5) });
-  return { resultados: r.resultados, reglas: encontradas, criterios: criteriosEncontrados, ampliacion };
+  const tratadosEncontrados = !ley || soloTratados ? tratados().buscarTratados(consulta, Math.min(limite, 5)) : [];
+  return { resultados: r.resultados, reglas: encontradas, criterios: criteriosEncontrados, tratados: tratadosEncontrados, ampliacion };
 }

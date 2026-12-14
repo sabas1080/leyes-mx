@@ -143,13 +143,24 @@ export function lineasCriterios(criterios) {
   return l;
 }
 
-export function respuestaBusqueda(consulta, res, { incluirProyectos, anio, ampliacion = null, reglas = [], criterios = [], avisoRmf } = {}) {
+export function lineasTratados(tratados) {
+  const l = ["Tratados fiscales (no cites fragmentos, lee el texto completo con obtener_tratado):"];
+  for (const f of tratados) {
+    const nombre = f.pais === "eua" ? "Convenio México–Estados Unidos" : "Acuerdo México–China";
+    const cambio = f.documento !== "convenio" ? "" : f.modificado_por_protocolo ? " | modificado por protocolo" : " | sin modificación registrada";
+    const art = f.articulo === "protocolo" ? "" : " art. " + f.articulo;
+    l.push(`${nombre} | ${f.documento}${art} | ${f.titulo} | DOF ${f.publicacion_dof}${cambio}`, "   " + f.fragmento);
+  }
+  return l;
+}
+
+export function respuestaBusqueda(consulta, res, { incluirProyectos, anio, ampliacion = null, reglas = [], criterios = [], tratados = [], avisoRmf } = {}) {
   const amp = lineasAmpliacion(ampliacion);
-  if (!res.length && !reglas.length && !criterios.length) {
+  if (!res.length && !reglas.length && !criterios.length && !tratados.length) {
     return noEncontrado(`resultados para ${JSON.stringify(consulta)}`, "Antes de preguntar al usuario, prueba una vez más: si es un artículo conocido usa obtener_articulo; si no, reformula con los términos de la ley " +
       "(por ejemplo \"accesorios de las contribuciones\" en lugar de \"actualizaciones\") o acota con el parámetro ley.") + (amp.length ? "\n\n" + amp.join("\n") : "");
   }
-  const l = [`${res.length} resultado(s) en leyes y ${reglas.length} regla(s) de la RMF${criterios.length ? ` y ${criterios.length} criterio(s) del SAT` : ""} para ${JSON.stringify(consulta)} (búsqueda por palabras clave, ordenados por relevancia)${incluirProyectos ? "; incluye proyectos" : "; solo ley vigente"}:`];
+  const l = [`${res.length} resultado(s) en leyes y ${reglas.length} regla(s) de la RMF${criterios.length ? ` y ${criterios.length} criterio(s) del SAT` : ""}${tratados.length ? ` y ${tratados.length} resultado(s) en tratados` : ""} para ${JSON.stringify(consulta)} (búsqueda por palabras clave, ordenados por relevancia)${incluirProyectos ? "; incluye proyectos" : "; solo ley vigente"}:`];
   if (amp.length) l.push("", ...amp);
   l.push("");
   res.forEach((r, i) => {
@@ -160,6 +171,7 @@ export function respuestaBusqueda(consulta, res, { incluirProyectos, anio, ampli
   if (reglas.length) l.push(...(res.length ? [""] : []), ...lineasReglas(reglas, avisoRmf));
   if (criterios.length) l.push("", ...lineasCriterios(criterios));
   if (res.length || reglas.length) l.push("", "Son fragmentos. Para citar, pide el artículo completo con obtener_articulo o la regla con obtener_regla.", AVISO_GENERAL);
+  if (tratados.length) l.push("", ...lineasTratados(tratados));
   if (criterios.length) l.push("", AVISO_CRITERIOS);
   return l.join("\n");
 }

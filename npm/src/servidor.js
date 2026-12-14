@@ -3,7 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import * as z from "zod";
 import { Almacen, SinDatos } from "./almacen.js";
-import { Indice, IndiceCriterios, IndiceReglas, buscarTodo } from "./indice.js";
+import { Indice, IndiceCriterios, IndiceReglas, IndiceTratados, buscarTodo } from "./indice.js";
 import { noEncontrado, respuestaArticulo, respuestaBusqueda, respuestaCriterio, respuestaEstado, respuestaLeyes, respuestaRegla, respuestaSubsidio, respuestaTarifa, respuestaTarifas, respuestaTema, respuestaTemas, respuestaTransitorios, respuestaTratado, respuestaTesis } from "./respuestas.js";
 import { VERSION } from "./version.js";
 
@@ -15,6 +15,7 @@ const INSTRUCCIONES = [
   "Las tarifas de ISR (mensual, anual, por periodos) se obtienen con obtener_tarifa (Anexo 8 de la RMF), nunca de la tabla de los arts. 96 y 152 de la LISR ni de memoria: esas cifras se actualizan cada año.",
   "Respeta las líneas ADVERTENCIA. Un proyecto de reforma (por ejemplo la de 2027) NO es ley vigente hasta su publicación en el DOF: no lo presentes como vigente y, si lo mencionas, dilo y da la fecha de estado_reforma.",
   "Si la herramienta no encuentra lo pedido, dilo con claridad (\"no verificado\") y PREGUNTA al usuario si desea que lo busques en internet. Nunca busques en internet por tu cuenta sin su permiso; si lo autoriza, usa solo fuentes oficiales (DOF, SAT, Cámara de Diputados) y aclara que ese dato no proviene de la base verificada.",
+  "Los tratados aparecen en su propia lista en buscar y se leen completos con obtener_tratado antes de citar.",
   "Las reglas de la Resolución Miscelánea Fiscal 2026 se encuentran con buscar (salen en su propia lista; ley=\"RMF\" busca solo en ellas) y se leen con obtener_regla: la herramienta muestra el texto de origen y los cambios publicados en cada resolución de modificación cargada, con su fecha del DOF. Lee todos los fragmentos en orden, cita la fecha del DOF de la resolución que publicó el pasaje y comprueba si la regla fue derogada. El subsidio para el empleo (decreto del DOF 01-05-2024 y su reforma del 31-12-2025, con la UMA de 2025 y 2026 que publica el INEGI) se consulta con obtener_subsidio_empleo; no lo calcules de memoria. Para un criterio del SAT de los Anexos 3 y 7 usa obtener_criterio con su clave. Lee el original y las modificaciones fechadas antes de citar. Los criterios expresan la interpretación del SAT. La base incluye los Anexos 3, 7 y 8, y la UMA de 2025 y 2026 para el subsidio.",
   "Para un artículo de los convenios fiscales con Estados Unidos o China usa obtener_tratado. Lee las modificaciones y verifica su fecha del DOF antes de citar. Para un registro digital conocido usa obtener_tesis, que consulta únicamente las tesis curadas en la carpeta privada configurada. Verifica la ficha en el Semanario Judicial.",
 ].join(" ");
@@ -38,6 +39,8 @@ export function crearServidor(almacen = null) {
 
   let indiceReglas = null;
   const reglasIdx = () => (indiceReglas ||= new IndiceReglas(obtenerAlmacen()));
+  let indiceTratados = null;
+  const tratadosIdx = () => (indiceTratados ||= new IndiceTratados(obtenerAlmacen()));
   let indiceCriterios = null;
   const criteriosIdx = () => (indiceCriterios ||= new IndiceCriterios(obtenerAlmacen()));
 
@@ -80,10 +83,10 @@ export function crearServidor(almacen = null) {
 
   server.registerTool("buscar", {
     title: "Buscar en las leyes",
-    description: "Busca en las leyes fiscales y laborales de México y en las reglas de la RMF 2026 (miscelánea: facilidades, DIOT, RESICO, CFDI, quién queda relevado de una obligación) cuando el usuario pregunta por un tema y no da el artículo (ISR, IVA, deducciones, retenciones, CFDI o facturas, aguinaldo, PTU, vacaciones, despido, infracciones, plazos, \"fundamento legal de...\"). Úsala ANTES de responder cualquier consulta fiscal o laboral de México. Es una búsqueda por palabras de la ley (no entiende el sentido): reformula con los términos legales (\"accesorios de las contribuciones\", \"comprobante fiscal digital por Internet\", \"participación de los trabajadores en las utilidades\") o acota con el parámetro ley. Un glosario de sinónimos contables amplía la consulta y la respuesta declara qué agregó y qué artículos relacionó. Los criterios del SAT y las reglas aparecen en listas propias; ley=\"RMF\" busca solo reglas. Lee los criterios con obtener_criterio. Devuelve fragmentos: NO cites a partir de ellos; pide el artículo completo con obtener_articulo o la regla con obtener_regla. Por omisión solo ley vigente; los proyectos de reforma nunca se incluyen salvo que se pida y salen marcados como NO vigentes. Si no hay resultados, el resultado dice NO VERIFICADO: pregunta al usuario si desea buscar en internet, no lo hagas por tu cuenta.",
+    description: "Busca en las leyes fiscales y laborales de México y en las reglas de la RMF 2026 (miscelánea: facilidades, DIOT, RESICO, CFDI, quién queda relevado de una obligación) cuando el usuario pregunta por un tema y no da el artículo (ISR, IVA, deducciones, retenciones, CFDI o facturas, aguinaldo, PTU, vacaciones, despido, infracciones, plazos, \"fundamento legal de...\"). Úsala ANTES de responder cualquier consulta fiscal o laboral de México. Es una búsqueda por palabras de la ley (no entiende el sentido): reformula con los términos legales (\"accesorios de las contribuciones\", \"comprobante fiscal digital por Internet\", \"participación de los trabajadores en las utilidades\") o acota con el parámetro ley. Un glosario de sinónimos contables amplía la consulta y la respuesta declara qué agregó y qué artículos relacionó. Los tratados (lee el texto completo con obtener_tratado), los criterios del SAT y las reglas aparecen en listas propias; ley=\"RMF\" busca solo reglas. Lee los criterios con obtener_criterio. Devuelve fragmentos: NO cites a partir de ellos; pide el artículo completo con obtener_articulo o la regla con obtener_regla. Por omisión solo ley vigente; los proyectos de reforma nunca se incluyen salvo que se pida y salen marcados como NO vigentes. Si no hay resultados, el resultado dice NO VERIFICADO: pregunta al usuario si desea buscar en internet, no lo hagas por tu cuenta.",
     inputSchema: {
       consulta: z.string().describe("Palabras clave, por ejemplo \"recargos deducibles\""),
-      ley: z.string().optional().describe(leyDesc + "; RMF para buscar solo en las reglas de la miscelánea"),
+      ley: z.string().optional().describe(leyDesc + "; RMF para buscar solo en las reglas de la miscelánea, TRATADO o TRATADOS para buscar solo en convenios y protocolos"),
       anio: z.number().int().optional().describe(anioDesc),
       incluir_proyectos: z.boolean().optional().describe("Incluir proyectos de reforma, marcados como NO vigentes (false por omisión)"),
       limite: z.number().int().min(1).max(50).optional().describe("Máximo de resultados (10 por omisión)"),
@@ -93,10 +96,10 @@ export function crearServidor(almacen = null) {
   }, envolver(({ consulta, ley, anio, incluir_proyectos, limite, glosario }) => {
     const a = obtenerAlmacen();
     const proy = !!incluir_proyectos;
-    const { resultados, reglas, criterios, ampliacion } = buscarTodo(a, { leyes: () => indice(proy), reglas: reglasIdx, criterios: criteriosIdx }, consulta, { ley: ley ?? null, anio: anio ?? null, incluirProyectos: proy,
+    const { resultados, reglas, criterios, tratados, ampliacion } = buscarTodo(a, { leyes: () => indice(proy), reglas: reglasIdx, criterios: criteriosIdx, tratados: tratadosIdx }, consulta, { ley: ley ?? null, anio: anio ?? null, incluirProyectos: proy,
       limite: limite ?? 10, glosario: glosario === false ? null : a.glosario() });
     const avisoRmf = reglas.length ? a.avisoRmf(reglas[0].anio_vigencia) : undefined;
-    return texto(respuestaBusqueda(consulta, resultados, { incluirProyectos: proy, ampliacion, reglas, criterios, avisoRmf }), { structuredContent: { resultados, reglas, criterios, ampliacion: ampliacion
+    return texto(respuestaBusqueda(consulta, resultados, { incluirProyectos: proy, ampliacion, reglas, criterios, tratados, avisoRmf }), { structuredContent: { resultados, reglas, criterios, tratados, ampliacion: ampliacion
       ? { agregados: ampliacion.agregados, sustituidos: ampliacion.quitar, entradas: ampliacion.entradas.map((e) => ({ id: e.id, articulos: e.articulos, reglas: e.reglas })) } : null } });
   }));
 
