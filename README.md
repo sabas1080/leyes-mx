@@ -154,6 +154,12 @@ El MCP devuelve con `obtener_regla` el texto de origen y los fragmentos publicad
 
 Los Anexos 3 y 7 contienen criterios sobre prácticas fiscales indebidas y criterios normativos, respectivamente. Consulta una clave con `obtener_criterio` o `npx leyes-mx criterio 2/ISR/N`. La respuesta incluye el texto de origen, las modificaciones fechadas y el estatus. Para consultar el homónimo derogado de `7/CFF/N`, usa `derogado: true` en el MCP o `--derogado` en la CLI. `buscar` muestra los criterios del SAT en su propia lista cuando se consulta sin filtro de ley. [Fuentes y ejemplos de consulta](docs/criterios.md).
 
+## Tratados fiscales y tesis curadas
+
+Consulta los convenios fiscales con Estados Unidos y China por artículo con `obtener_tratado` o `npx leyes-mx tratado eua 10`. La respuesta muestra las modificaciones por protocolo, sus fechas del DOF y la fecha de revisión. [Fuentes y ejemplos de tratados](docs/tratados.md).
+
+`obtener_tesis` consulta por registro digital las fichas que prepares en tu carpeta privada local. [Configuración y plantilla de captura](docs/tesis.md).
+
 ## Temas: lo que una materia toca en todas las leyes
 
 `temas.json` es un vocabulario controlado (hidrocarburos, CFDI, subcontratación, cuotas del IMSS, donatarias, PTU...) y `temas/2026/` el índice que resulta de aplicarlo a **todos** los artículos de `leyes/`, las reglas originales de la RMF y las reglas adicionadas completas: `temas/2026/hidrocarburos.md` lista, de lo más central a lo más tangencial, qué artículos y reglas de cualquier ley tocan ese tema. Desde el asistente: herramienta `temas`.

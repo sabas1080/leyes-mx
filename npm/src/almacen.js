@@ -501,6 +501,34 @@ export class Almacen {
     };
   }
 
+  /** Consulta el registro en la carpeta privada configurada, independientemente del paquete. */
+  obtenerTesis(registro) {
+    const id = String(registro).trim();
+    const privada = process.env.LEYES_MX_PRIVADO || leerConfig().privado;
+    const carpeta = typeof privada === "string" && privada.trim() ? path.resolve(privada, "tesis") : null;
+    if (!carpeta || !esDir(carpeta)) return { estado: "sin_carpeta" };
+    if (!/^\d+$/.test(id)) return { estado: "no_encontrado" };
+
+    let contenido;
+    try {
+      contenido = fs.readFileSync(path.join(carpeta, `${id}.md`), "utf8");
+    } catch (e) {
+      if (e.code === "ENOENT") return { estado: "no_encontrado" };
+      throw new Error("No se pudo leer la ficha de tesis.");
+    }
+    const [campos, cuerpo] = parseFrontMatter(contenido);
+    const claves = ["rubro", "epoca", "organo", "tipo", "fecha_consulta", "verificada_por"];
+    const texto = strip(cuerpo);
+    if (String(campos.registro_digital) !== id || !texto ||
+        claves.some((clave) => typeof campos[clave] !== "string" || !campos[clave].trim())) {
+      throw new Error("La ficha de tesis está incompleta o su registro no coincide.");
+    }
+    return {
+      estado: "encontrado", registro_digital: id,
+      ...Object.fromEntries(claves.map((clave) => [clave, campos[clave]])), texto,
+    };
+  }
+
   // ---- Temas: temas.json (vocabulario) y temas/<anio>/_indice.json (derivado; ver docs/temas.md)
   aniosTemas() {
     const base = path.join(this.raiz, "temas");

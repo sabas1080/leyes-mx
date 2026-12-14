@@ -325,3 +325,18 @@ export function respuestaTratado(f) {
   if (f.aviso_revision) lineas.push(f.aviso_revision);
   return lineas.join("\n");
 }
+
+
+export function respuestaTesis(f) {
+  return [
+    f.rubro,
+    `Registro digital: ${f.registro_digital}`,
+    `Época: ${f.epoca}`,
+    `Órgano: ${f.organo}`,
+    `Tipo: ${f.tipo}`,
+    "",
+    f.texto,
+    "",
+    `Tesis capturada por ${f.verificada_por} el ${f.fecha_consulta}; verifica en el Semanario Judicial.`,
+  ].join("\n");
+}
