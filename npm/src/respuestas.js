@@ -299,3 +299,29 @@ export function respuestaTema(tema, r, { ley = null, minimo = 1 } = {}) {
   l.push("", "Esto es un índice, no el texto: para citar, lee cada artículo con obtener_articulo y cada regla con obtener_regla.", AVISO_GENERAL);
   return l.join("\n");
 }
+
+
+export function respuestaTratado(f) {
+  const fechaDof = (fecha) => fecha.split("-").reverse().join("-");
+  const nombres = {
+    eua: "Convenio México–EE. UU. para evitar la doble imposición",
+    china: "Acuerdo México–China para evitar la doble imposición",
+  };
+  const protocolo = (doc) => `Protocolo de ${doc.slice(-4)}`;
+  const nombre = f.documento === "convenio" ? nombres[f.pais] : `${protocolo(f.documento)} · ${nombres[f.pais]}`;
+  const articulo = f.articulo == null ? "" : `, art. ${f.articulo}`;
+  const lineas = [
+    `${nombre}${articulo} (DOF ${fechaDof(f.publicacion_dof)})`,
+    `Fuente: ${f.fuente_url}`,
+    "",
+    f.titulo,
+    f.texto,
+  ];
+  for (const m of f.modificaciones) {
+    lineas.push("", `${protocolo(m.documento)}, art. ${m.articulo} (DOF ${fechaDof(m.publicacion_dof)})`,
+      `Fuente: ${m.fuente_url}`, m.texto);
+  }
+  lineas.push("", `Verifica en el DOF; el texto se revisó el ${f.revisado_el}.`);
+  if (f.aviso_revision) lineas.push(f.aviso_revision);
+  return lineas.join("\n");
+}

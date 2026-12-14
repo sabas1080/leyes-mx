@@ -1,6 +1,9 @@
 """Pruebas de los convenios fiscales extraídos del DOF."""
 import json
 import re
+import shutil
+import tarfile
+import tempfile
 import sys
 import unittest
 from pathlib import Path
@@ -10,6 +13,7 @@ sys.path.insert(0, str(RAIZ))
 
 from leyes_mx import tratados
 from leyes_mx.store import parse_front_matter
+from scripts import empaquetar_datos
 
 
 class TratadosTest(unittest.TestCase):
@@ -54,6 +58,23 @@ class TratadosTest(unittest.TestCase):
             campos, _ = parse_front_matter((carpeta / ruta).read_text(encoding="utf-8"))
             self.assertEqual(campos["publicacion_dof"], fecha)
             self.assertEqual(campos["modifica_articulos"], afectados)
+
+
+    def test_paquete_con_tratados(self):
+        origen = RAIZ / "tratados"
+        with tempfile.TemporaryDirectory() as temporal:
+            raiz = Path(temporal) / "datos"
+            salida = Path(temporal) / "paquete"
+            shutil.copytree(origen, raiz / "tratados")
+            empaquetar_datos.construir(raiz, salida, "2026.12.14", "2026-12-14")
+            with tarfile.open(salida / empaquetar_datos.NOMBRE_TARBALL) as tar:
+                integridad = json.load(tar.extractfile("INTEGRIDAD.json"))["archivos"]
+                esperados = {p.relative_to(RAIZ).as_posix(): p for p in origen.rglob("*") if p.is_file()}
+                self.assertEqual(set(integridad), set(esperados))
+                for nombre, ruta in esperados.items():
+                    datos = ruta.read_bytes()
+                    self.assertEqual(tar.extractfile(nombre).read(), datos)
+                    self.assertEqual(integridad[nombre], empaquetar_datos.sha256_bytes(datos))
 
 
 if __name__ == "__main__":

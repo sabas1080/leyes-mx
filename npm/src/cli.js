@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Almacen, SinDatos, AVISO_GENERAL } from "./almacen.js";
 import { Indice, IndiceReglas, buscarTodo } from "./indice.js";
 import { Glosario } from "./glosario.js";
-import { citaArticulo, lineasAmpliacion, lineasCriterios, lineasReglas, noEncontrado, respuestaCriterio, respuestaSubsidio, respuestaTarifa, respuestaTarifas } from "./respuestas.js";
+import { citaArticulo, lineasAmpliacion, lineasCriterios, lineasReglas, noEncontrado, respuestaCriterio, respuestaSubsidio, respuestaTarifa, respuestaTarifas, respuestaTratado } from "./respuestas.js";
 import { VERSION } from "./version.js";
 import * as clientes from "./clientes.js";
 import * as datos from "./datos.js";
@@ -41,6 +41,7 @@ Servidor
 Consulta directa (sin MCP)
   obtener LEY ARTICULO [--anio N] [--incluir-proyectos] [--json]
   criterio CLAVE [--anio N] [--derogado] [--json]   Criterios del SAT de los Anexos 3 y 7 de la RMF
+  tratado PAIS ARTICULO [--documento protocolo-AAAA] [--json]
   tarifa [ID|APARTADO] [--anio N] [--json]   Tarifas de ISR del Anexo 8 de la RMF (sin argumento: las lista)
   subsidio [DOCUMENTO] [--anio N] [--json]   Subsidio para el empleo (decreto del DOF y UMA); DOCUMENTO: vigente-2026, modificacion-2025-12-31...
   buscar "texto" [--ley LEY|RMF] [--anio N] [--incluir-proyectos] [--limite N] [--sin-glosario] [--json]
@@ -405,7 +406,7 @@ async function cmdDoctor() {
   out("\nServidor MCP");
   let servidorOk = false;
   if (d) {
-    try { const r = await autoprueba(); servidorOk = r.tools.length === 10 && r.ok; servidorOk ? ok(`initialize y tools/list correctos: ${r.tools.join(", ")}`) : fallo(`herramientas inesperadas: ${r.tools.join(", ")}`); }
+    try { const r = await autoprueba(); servidorOk = r.tools.length === 11 && r.ok; servidorOk ? ok(`initialize y tools/list correctos: ${r.tools.join(", ")}`) : fallo(`herramientas inesperadas: ${r.tools.join(", ")}`); }
     catch (e) { fallo(`el servidor no responde: ${e.message}`); }
   } else aviso("omitido (no hay datos)");
 
@@ -509,6 +510,16 @@ function cmdCriterio({ pos, op }) {
   return 0;
 }
 
+function cmdTratado({ pos, op }) {
+  if (pos.length < 3) throw new Error("uso: leyes-mx tratado PAIS ARTICULO [--documento protocolo-AAAA]");
+  const pais = pos.slice(1, -1).join(" ");
+  const articulo = pos.at(-1);
+  const f = Almacen.abrir().obtenerTratado(pais, articulo, { documento: uno(op, "documento") });
+  if (!f) { err(noEncontrado(`el artículo ${articulo} del tratado con ${pais}`) + "\n"); return 1; }
+  out(op.json ? JSON.stringify(f, null, 2) : respuestaTratado(f));
+  return 0;
+}
+
 function cmdTarifa({ pos, op }) {
   const a = Almacen.abrir();
   const anio = entero(op, "anio") ?? null;
@@ -560,6 +571,7 @@ export async function main(argv) {
       case "doctor": return await cmdDoctor();
       case "skill": return cmdSkill({ op });
       case "obtener": return await cmdObtener({ pos, op });
+      case "tratado": return cmdTratado({ pos, op });
       case "criterio": return cmdCriterio({ pos, op });
       case "tarifa": return cmdTarifa({ pos, op });
       case "subsidio": return cmdSubsidio({ pos, op });

@@ -68,6 +68,28 @@ const nombreModificacion = (fm, meta) => fm.resolucion ?? `${meta.numero}a RM`;
 const compararPublicacion = (a, b) =>
   String(a.publicacion_dof ?? "").localeCompare(String(b.publicacion_dof ?? "")) || a.numero - b.numero;
 
+const PAISES_TRATADOS = new Map([
+  ["eua", "eua"], ["usa", "eua"], ["estados unidos", "eua"], ["china", "china"],
+]);
+const AVISO_REVISION_TRATADO = "AVISO: la revisión tiene más de 12 meses";
+
+function archivoTratado(articulo) {
+  const n = String(articulo).trim().toUpperCase();
+  const numerico = /^0*([1-9]\d*)(?:-?([A-Z]))?$/.exec(n);
+  if (numerico) {
+    const [, numero, sufijo] = numerico;
+    return `art-${numero.padStart(2, "0")}${sufijo ? `-${sufijo}` : ""}.md`;
+  }
+  if (/^[IVX]+$/.test(n)) return `art-${n}.md`;
+  return n === "PROTOCOLO" ? "protocolo.md" : null;
+}
+
+function leerArchivoTratado(ruta) {
+  if (!fs.existsSync(ruta)) return null;
+  const [campos, cuerpo] = parseFrontMatter(fs.readFileSync(ruta, "utf8"));
+  return { ...campos, texto: strip(cuerpo) };
+}
+
 export class Almacen {
   constructor(raiz) {
     this.raiz = raiz;
@@ -443,6 +465,40 @@ export class Almacen {
     const fichas = [...this._criterios(a, id)];
     const historico = fichas.find((f) => f.estatus === "derogado");
     return derogado ? historico ?? fichas.find((f) => f.estatus_vigente === "derogado") ?? null : fichas[0] ?? null;
+  }
+
+  /** Artículo de un convenio o protocolo y modificaciones publicadas en el DOF. */
+  obtenerTratado(pais, articulo, { documento = "convenio" } = {}) {
+    const id = PAISES_TRATADOS.get(String(pais).trim().toLowerCase());
+    const doc = String(documento).trim().toLowerCase();
+    const archivo = archivoTratado(articulo);
+    if (!id || !archivo || !/^(?:convenio|protocolo-\d{4})$/.test(doc)) return null;
+
+    const base = path.join(this.raiz, "tratados", id);
+    const rutaMeta = path.join(base, "_meta.json");
+    if (!fs.existsSync(rutaMeta)) return null;
+    const meta = JSON.parse(fs.readFileSync(rutaMeta, "utf8"));
+    const ficha = leerArchivoTratado(path.join(base, doc, archivo));
+    if (!ficha) return null;
+
+    const modificaciones = [];
+    if (doc === "convenio") {
+      for (const protocolo of meta.documentos) {
+        if (!/^protocolo-\d{4}$/.test(protocolo.documento)) continue;
+        for (const [art, afectados] of Object.entries(protocolo.modificaciones ?? {})) {
+          if (!afectados.includes(String(ficha.articulo))) continue;
+          const cambio = leerArchivoTratado(path.join(base, protocolo.documento, archivoTratado(art)));
+          if (cambio) modificaciones.push({ ...cambio, entrada_en_vigor: protocolo.entrada_en_vigor ?? null });
+        }
+      }
+      modificaciones.sort((a, b) => a.publicacion_dof.localeCompare(b.publicacion_dof));
+    }
+    const dias = (Date.now() - Date.parse(meta.revisado_el)) / 86_400_000;
+    return {
+      ...ficha, pais: id, nombre_oficial: meta.nombre_oficial, documento: doc,
+      revisado_el: meta.revisado_el, modificaciones,
+      aviso_revision: dias > 365 ? AVISO_REVISION_TRATADO : null,
+    };
   }
 
   // ---- Temas: temas.json (vocabulario) y temas/<anio>/_indice.json (derivado; ver docs/temas.md)
