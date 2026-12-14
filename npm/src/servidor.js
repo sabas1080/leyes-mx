@@ -4,7 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import * as z from "zod";
 import { Almacen, SinDatos } from "./almacen.js";
 import { Indice, IndiceCriterios, IndiceReglas, buscarTodo } from "./indice.js";
-import { noEncontrado, respuestaArticulo, respuestaBusqueda, respuestaCriterio, respuestaEstado, respuestaLeyes, respuestaRegla, respuestaSubsidio, respuestaTarifa, respuestaTarifas, respuestaTema, respuestaTemas, respuestaTransitorios } from "./respuestas.js";
+import { noEncontrado, respuestaArticulo, respuestaBusqueda, respuestaCriterio, respuestaEstado, respuestaLeyes, respuestaRegla, respuestaSubsidio, respuestaTarifa, respuestaTarifas, respuestaTema, respuestaTemas, respuestaTransitorios, respuestaTratado, respuestaTesis } from "./respuestas.js";
 import { VERSION } from "./version.js";
 
 const INSTRUCCIONES = [
@@ -16,6 +16,7 @@ const INSTRUCCIONES = [
   "Respeta las líneas ADVERTENCIA. Un proyecto de reforma (por ejemplo la de 2027) NO es ley vigente hasta su publicación en el DOF: no lo presentes como vigente y, si lo mencionas, dilo y da la fecha de estado_reforma.",
   "Si la herramienta no encuentra lo pedido, dilo con claridad (\"no verificado\") y PREGUNTA al usuario si desea que lo busques en internet. Nunca busques en internet por tu cuenta sin su permiso; si lo autoriza, usa solo fuentes oficiales (DOF, SAT, Cámara de Diputados) y aclara que ese dato no proviene de la base verificada.",
   "Las reglas de la Resolución Miscelánea Fiscal 2026 se encuentran con buscar (salen en su propia lista; ley=\"RMF\" busca solo en ellas) y se leen con obtener_regla: la herramienta muestra el texto de origen y los cambios publicados en cada resolución de modificación cargada, con su fecha del DOF. Lee todos los fragmentos en orden, cita la fecha del DOF de la resolución que publicó el pasaje y comprueba si la regla fue derogada. El subsidio para el empleo (decreto del DOF 01-05-2024 y su reforma del 31-12-2025, con la UMA de 2025 y 2026 que publica el INEGI) se consulta con obtener_subsidio_empleo; no lo calcules de memoria. Para un criterio del SAT de los Anexos 3 y 7 usa obtener_criterio con su clave. Lee el original y las modificaciones fechadas antes de citar. Los criterios expresan la interpretación del SAT. La base incluye los Anexos 3, 7 y 8, y la UMA de 2025 y 2026 para el subsidio.",
+  "Para un artículo de los convenios fiscales con Estados Unidos o China usa obtener_tratado. Lee las modificaciones y verifica su fecha del DOF antes de citar. Para un registro digital conocido usa obtener_tesis, que consulta únicamente las tesis curadas en la carpeta privada configurada. Verifica la ficha en el Semanario Judicial.",
 ].join(" ");
 
 /**
@@ -220,6 +221,41 @@ export function crearServidor(almacen = null) {
     return texto(respuestaCriterio(f), {
       structuredContent: { encontrado: true, ...f, modificaciones: f.modificaciones.map(({ texto, ...m }) => m) },
     });
+  }));
+
+  server.registerTool("obtener_tratado", {
+    title: "Obtener artículo de un tratado fiscal",
+    description: "Consulta un artículo del convenio fiscal con Estados Unidos o China y las modificaciones publicadas en sus protocolos. Devuelve las fuentes del DOF y la fecha de revisión.",
+    inputSchema: {
+      pais: z.string().describe("eua, Estados Unidos, usa o china"),
+      articulo: z.union([z.string(), z.number().int().positive()]).describe("Artículo, por ejemplo 10, 11-A o II; usa protocolo para un protocolo integrante"),
+      documento: z.string().optional().describe("convenio (por omisión) o protocolo-AAAA según el año de firma"),
+    },
+    annotations: RO,
+  }, envolver(({ pais, articulo, documento }) => {
+    const f = obtenerAlmacen().obtenerTratado(pais, articulo, { documento });
+    if (!f) return texto(noEncontrado(`el artículo ${articulo} del tratado con ${pais}`),
+      { structuredContent: { encontrado: false, pais, articulo } });
+    return texto(respuestaTratado(f), {
+      structuredContent: { encontrado: true, ...f, modificaciones: f.modificaciones.map(({ texto, ...m }) => m) },
+    });
+  }));
+
+  server.registerTool("obtener_tesis", {
+    title: "Obtener tesis curada por registro digital",
+    description: "Lee una ficha de tesis de la carpeta privada configurada en este equipo. Devuelve el rubro, los datos de captura y el texto por registro digital.",
+    inputSchema: {
+      registro: z.string().regex(/^\d+$/).describe("Registro digital como texto, incluidos sus ceros iniciales"),
+    },
+    annotations: RO,
+  }, envolver(({ registro }) => {
+    const f = (alm ?? new Almacen(null)).obtenerTesis(registro);
+    if (f.estado === "sin_carpeta") return texto("No hay tesis curadas en esta máquina.",
+      { structuredContent: { encontrado: false, estado: f.estado } });
+    if (f.estado === "no_encontrado") return texto(noEncontrado(`la tesis con registro digital ${registro}`),
+      { structuredContent: { encontrado: false, estado: f.estado, registro_digital: registro } });
+    const { texto: cuerpo, ...campos } = f;
+    return texto(respuestaTesis(f), { structuredContent: { encontrado: true, ...campos, cuerpo } });
   }));
 
   server.registerTool("temas", {

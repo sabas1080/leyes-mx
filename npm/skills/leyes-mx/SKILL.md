@@ -26,6 +26,8 @@ Antes de responder cualquier consulta fiscal o laboral de México y antes de cit
 |---|---|
 | `obtener_articulo(ley, articulo)` | Texto íntegro de un artículo: la fuente para citar. |
 | `buscar(consulta, ley?)` | Encontrar artículos, reglas de la RMF y criterios del SAT. Los criterios aparecen en su propia lista al buscar sin filtro de ley. `ley="RMF"` busca solo reglas. Devuelve fragmentos. `glosario=false` usa solo las palabras dadas. |
+| `obtener_tratado(pais, articulo, documento?)` | Consultar un convenio fiscal con Estados Unidos o China con sus modificaciones fechadas y el aviso de revisión. |
+| `obtener_tesis(registro)` | Leer una tesis curada de la carpeta privada por registro digital. Verifica la ficha en el Semanario Judicial. |
 | `obtener_criterio(clave, anio?, derogado?)` | Consultar un criterio de los Anexos 3 y 7 con su texto de origen, sus modificaciones y sus fechas del DOF. |
 | `obtener_tarifa(tarifa?)` | Tarifas de ISR del Anexo 8 (mensual `B-V`, anual `C-II`, por periodos). Sin argumento, las lista. |
 | `obtener_subsidio_empleo(documento?)` | Subsidio para el empleo 2026: tope de ingresos, porcentaje de la UMA, UMA 2025 y 2026 (INEGI) y el texto de los decretos del DOF. No es tarifa. |
@@ -41,6 +43,7 @@ Si las herramientas MCP no están disponibles pero hay terminal, el equivalente 
 npx leyes-mx buscar "accesorios de las contribuciones recargos" --ley LISR
 npx leyes-mx obtener LISR 28
 npx leyes-mx criterio 2/ISR/N
+npx leyes-mx tratado eua 10
 npx leyes-mx tarifa B-V          # mensual; C-II es la anual; sin argumento lista todas
 npx leyes-mx reforma             # estado de la reforma en trámite
 ```
