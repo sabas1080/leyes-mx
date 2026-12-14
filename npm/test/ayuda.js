@@ -22,6 +22,8 @@ export function correrAsync(cmd, args, opts = {}) {
   return new Promise((res) => {
     const p = spawn(cmd, args, opts);
     let o = "", e = "";
+    p.stdout.setEncoding("utf8");
+    p.stderr.setEncoding("utf8");
     p.stdout.on("data", (d) => (o += d));
     p.stderr.on("data", (d) => (e += d));
     p.on("close", (code) => res({ code, o, e }));
