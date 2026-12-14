@@ -133,27 +133,21 @@ jobs:
         id: sat
         run: |
           set +e
-          python3 scripts/revisar_sat.py --json > sat.json
+          python3 scripts/revisar_sat.py --issue-md > issue-sat.md
           RC=$?
           echo "rc=$RC" >> "$GITHUB_OUTPUT"
           exit 0
-      - name: Abrir issue por nuevas ligas del SAT
+      - name: Abrir issue por cambios en las ligas del SAT
         if: steps.sat.outputs.rc == '1' && steps.opciones.outputs.dry == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh label create sat --color FBCA04 --description "Publicación nueva en el minisitio de la RMF" || true
-          EXISTE="$(gh issue list --state open --label sat --json title --jq '[.[] | select(.title == "SAT: publicación nueva en el minisitio de la RMF")] | length')"
-          if [ "$EXISTE" = "0" ]; then
-            python3 - <<'PY'
-          import json
-          from pathlib import Path
-          datos = json.loads(Path("sat.json").read_text())
-          lineas = ["Ligas PDF nuevas detectadas en el minisitio de la RMF:", ""]
-          lineas += [f"- {item['texto']}: {item['url']}" for item in datos["nuevas"]]
-          Path("issue-sat.md").write_text("\n".join(lineas) + "\n")
-          PY
-            gh issue create --title "SAT: publicación nueva en el minisitio de la RMF" --label sat --body-file issue-sat.md
+          titulo="SAT: cambios en las ligas del minisitio de la RMF"
+          anterior="SAT: publicación nueva en el minisitio de la RMF"
+          gh label create sat --color FBCA04 --description "Cambios en las ligas del minisitio de la RMF" || true
+          abiertos="$(gh issue list --state open --label sat --json title --jq '.[].title')"
+          if ! grep -Fxq -e "$titulo" -e "$anterior" <<< "$abiertos"; then
+            gh issue create --title "$titulo" --label sat --body-file issue-sat.md
           fi
       - name: Reportar error al consultar el SAT
         if: steps.sat.outputs.rc == '2' && steps.opciones.outputs.dry == 'false'
